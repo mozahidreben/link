@@ -1,2046 +1,2261 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Reben</title>
-    <link rel="icon" type="image/png" href="logo2.png">
-    
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    
-    <style>
-        /* =========================================
-            1. CORE VARIABLES & SETUP
-            ========================================= */
-        :root {
-            --primary: #ff0f39; 
-            --primary-dark: #b30022;
-            --dark-bg: #0f172a;
-            --glass-white: rgba(255, 255, 255, 0.85);
-            --glass-border: rgba(255, 255, 255, 0.4);
-            --text-main: #1e293b;
-            --text-light: #64748b;
-            --shadow-3d: 
-                0 13px 27px -5px rgba(50,50,93,0.25), 
-                0 8px 16px -8px rgba(0,0,0,0.3);
-            --shadow-glow: 0 0 20px rgba(255, 15, 57, 0.3);
-            --curve: 20px;
-            --whatsapp-green: #25d366;
-            --whatsapp-dark: #128c7e;
-            --whatsapp-light: #dcf8c6;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
-
-        body {
-            font-family: 'Outfit', sans-serif;
-            background: #f0f2f5;
-            color: var(--text-main);
-            overflow-x: hidden;
-            min-height: 100vh;
-            position: relative;
-        }
-
-        /* Animated Mesh Background (GPU Optimized) */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: 
-                radial-gradient(at 0% 0%, rgba(255, 15, 57, 0.08) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(23, 23, 100, 0.05) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(255, 15, 57, 0.05) 0px, transparent 50%);
-            z-index: -1;
-            transform: translateZ(0);
-        }
-
-        /* =========================================
-            2. HEADER (Radius Reduced)
-            ========================================= */
-        .header-wrapper {
-            position: sticky;
-            top: 20px;
-            z-index: 1000;
-            padding: 0 20px;
-            margin-bottom: 40px;
-        }
-
-        .header {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            max-width: 1600px;
-            width: 96%;
-            margin: 0 auto;
-            border-radius: 12px; 
-            padding: 15px 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-            border: 1px solid var(--glass-border);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: transform 0.3s ease;
-            position: relative; 
-            overflow: hidden; 
-        }
-
-        .header-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .header-logo img {
-            max-height: 60px;
-        }
-
-        /* =========================================
-            3. TICKER (Radius Reduced)
-            ========================================= */
-        .ticker-container {
-            max-width: 1600px;
-            width: 96%;
-            margin: 0 auto 40px;
-            padding: 0 20px;
-        }
-
-        .news-ticker-bar {
-            background: var(--dark-bg);
-            color: white;
-            height: 46px;
-            border-radius: 10px; 
-            display: flex;
-            align-items: center;
-            overflow: hidden;
-            box-shadow: var(--shadow-3d);
-            position: relative;
-        }
-
-        .ticker-badge {
-            background: var(--primary);
-            color: white;
-            padding: 0 25px;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            font-weight: 700;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            z-index: 2;
-            border-radius: 10px; 
-            box-shadow: 5px 0 15px rgba(0,0,0,0.2);
-        }
-        
-        .news-ticker-bar .ticker-badge {
-            border-radius: 10px 0 0 10px; 
-        }
-
-        .ticker-wrapper {
-            flex: 1;
-            overflow: hidden;
-            white-space: nowrap;
-        }
-
-        .ticker-content {
-            display: inline-block;
-            animation: scrollText linear infinite;
-            padding-right: 0;
-            will-change: transform;
-        }
-
-        .ticker-item {
-            display: inline-block;
-            margin: 0 30px;
-            font-size: 0.9rem;
-            font-weight: 300;
-            opacity: 0.9;
-        }
-        
-        .ticker-item i { color: var(--primary); margin-right: 8px; }
-
-        @keyframes scrollText {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
-        /* =========================================
-            4. SLIDER
-            ========================================= */
-        .slider-container {
-            max-width: 1600px;
-            width: 96%;
-            margin: 0 auto 60px;
-            padding: 0 20px;
-            position: relative;
-        }
-
-        .slider-frame {
-            width: 100%;
-            height: 550px;
-            border-radius: 24px; 
-            overflow: hidden;
-            position: relative;
-            box-shadow: var(--shadow-3d);
-            transform: translateZ(0);
-        }
-
-        .slide {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            transform: scale(1.1);
-            transition: opacity 1s ease-in-out, transform 8s ease;
-            will-change: opacity, transform;
-        }
-
-        .slide.active {
-            opacity: 1;
-            transform: scale(1);
-            z-index: 1;
-        }
-
-        .slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: brightness(0.85);
-        }
-
-        .slide-content {
-            position: absolute;
-            bottom: 40px;
-            left: 40px;
-            z-index: 2;
-            max-width: 600px;
-        }
-
-        .slide-content h2 {
-            font-size: 3rem;
-            color: white;
-            line-height: 1.1;
-            margin-bottom: 10px;
-            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            transform: translateY(30px);
-            opacity: 0;
-            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s;
-        }
-
-        .slide.active .slide-content h2 {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
-        .dots-container {
-            position: absolute;
-            bottom: 25px;
-            right: 40px;
-            display: flex;
-            gap: 10px;
-            z-index: 10;
-        }
-
-        .dot {
-            width: 12px;
-            height: 12px;
-            background: rgba(255,255,255,0.3);
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(4px);
-        }
-
-        .dot.active {
-            background: var(--primary);
-            transform: scale(1.3);
-            box-shadow: 0 0 10px var(--primary);
-        }
-
-        /* =========================================
-            5. GRID SECTION (The Core Logic)
-            ========================================= */
-        .grid-section {
-            max-width: 1600px;
-            width: 96%;
-            margin: 0 auto 40px;
-            padding: 0;
-        }
-        
-        .grid-padding-wrapper {
-            padding: 0 20px;
-        }
-
-        .section-header {
-            margin-bottom: 40px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .section-title {
-            font-size: 2rem;
-            font-weight: 800;
-            background: linear-gradient(90deg, var(--text-main), var(--primary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .grid-row { 
-            display: flex;
-            overflow-x: auto;
-            gap: 25px;
-            padding-bottom: 20px;
-            margin-bottom: 25px;
-            padding-left: 20px;
-            padding-right: 20px;
-            -webkit-overflow-scrolling: touch; 
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .grid-row::-webkit-scrollbar { display: none; }
-
-        .card {
-            min-width: calc(50% - 15px);
-            flex: 0 0 auto;
-            background: white;
-            border-radius: 20px;
-            height: 160px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            position: relative;
-            transition: transform 0.3s ease-out, box-shadow 0.3s ease-out; 
-            border: 1px solid rgba(0,0,0,0.03);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-            overflow: hidden;
-            z-index: 1;
-            will-change: transform; 
-        }
-
-        .card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: var(--shadow-3d);
-            border-color: rgba(255, 15, 57, 0.2);
-            z-index: 10;
-        }
-
-        .card-icon-box {
-            width: 60px;
-            height: 60px;
-            background: #fff5f6;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 15px;
-            transition: transform 0.4s ease-out;
-            color: var(--primary);
-            font-size: 1.6rem;
-        }
-
-        .card:hover .card-icon-box {
-            background: var(--primary);
-            color: white;
-            transform: rotateY(180deg);
-        }
-
-        .card span {
-            font-weight: 600;
-            color: var(--text-main);
-            font-size: 0.95rem;
-            text-align: center;
-            padding: 0 10px;
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 100px;
-            height: 100px;
-            background: radial-gradient(circle, rgba(255,15,57,0.1) 0%, transparent 70%);
-            border-radius: 50%;
-            transition: transform 0.5s ease-out;
-        }
-
-        .card:hover::before { transform: scale(5); }
-
-        /* =========================================
-            6. DATA ENTRY & SEARCH SECTION
-            ========================================= */
-        .data-entry-container {
-            max-width: 1400px;
-            width: 96%;
-            margin: 0 auto 80px;
-            padding: 0 20px;
-        }
-
-        .data-entry-top {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .input-group label {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .custom-select, .custom-btn {
-            width: 100%;
-            padding: 12px 20px;
-            border-radius: 10px;
-            font-family: inherit;
-            font-size: 1rem;
-            background: white;
-            transition: all 0.3s ease;
-            box-sizing: border-box;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-        }
-
-        .custom-select {
-            appearance: none;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 15px center;
-            background-size: 16px;
-            padding-right: 40px;
-            cursor: pointer;
-            color: #1e293b;
-        }
-
-        .custom-btn {
-            text-align: center;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #1e293b;
-            cursor: pointer;
-        }
-
-        .border-red { border: 1.5px solid var(--primary); }
-        .border-grey { border: 1.5px solid #e2e8f0; }
-        
-        .custom-select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(255, 15, 57, 0.1);
-        }
-
-        .custom-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 15px rgba(255,15,57,0.1);
-            background: #fff5f6;
-        }
-
-        .search-db-btn {
-            width: 100%;
-            padding: 15px;
-            border-radius: 10px;
-            border: 1.5px solid var(--primary);
-            background: white;
-            color: var(--primary);
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            transition: all 0.3s ease;
-            font-family: inherit;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-        }
-
-        .search-db-btn i {
-            font-size: 1.2rem;
-        }
-
-        .search-db-btn:hover {
-            background: var(--primary);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 15px rgba(255,15,57,0.2);
-        }
-
-        /* =========================================
-            7. CONTACT & EXTRAS
-            ========================================= */
-        .contact-section {
-            max-width: 1400px;
-            width: 96%;
-            margin: 0 auto 80px;
-            padding: 0 20px;
-        }
-
-        .contact-card {
-            background: white;
-            border-radius: 24px;
-            overflow: hidden;
-            box-shadow: var(--shadow-3d);
-            display: grid;
-            grid-template-columns: 1.2fr 2fr;
-        }
-
-        .contact-visual {
-            background: linear-gradient(135deg, var(--primary) 0%, #8f001b 100%);
-            padding: 40px;
-            color: white;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .contact-links {
-            padding: 40px;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 30px;
-        }
-
-        .c-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            text-decoration: none;
-            transition: transform 0.2s ease;
-        }
-        .c-item:hover { transform: translateX(5px); }
-
-        .c-icon {
-            width: 50px;
-            height: 50px;
-            background: #fff5f6;
-            color: var(--primary);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-        }
-
-        .c-detail h4 { font-size: 0.9rem; color: var(--text-light); font-weight: 500; }
-        .c-detail div { font-size: 1rem; color: var(--text-main); font-weight: 700; }
-
-        .app-downloads {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-bottom: 60px;
-            flex-wrap: wrap;
-        }
-        .app-downloads img {
-            height: 55px;
-            transition: transform 0.3s;
-            border-radius: 8px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-        .app-downloads img:hover { transform: translateY(-5px); }
-
-        /* =========================================
-            8. ULTIMATE EYE-CATCHING WHATSAPP ICON
-            ========================================= */
-        .whatsapp-container {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            z-index: 1000;
-        }
-
-        .whatsapp-float {
-            position: relative;
-            width: 75px;
-            height: 75px;
-            background: linear-gradient(135deg, var(--whatsapp-green) 0%, var(--whatsapp-dark) 100%);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 38px;
-            box-shadow: 
-                0 20px 40px rgba(37, 211, 102, 0.5),
-                0 0 0 15px rgba(37, 211, 102, 0.15),
-                0 0 0 30px rgba(37, 211, 102, 0.08);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            z-index: 100;
-            text-decoration: none;
-            overflow: hidden;
-            animation: floatBounce 3s ease-in-out infinite, glowPulse 2s ease-in-out infinite;
-        }
-
-        /* Floating bounce animation */
-        @keyframes floatBounce {
-            0%, 100% {
-                transform: translateY(0) rotate(0deg);
-            }
-            30% {
-                transform: translateY(-15px) rotate(8deg);
-            }
-            60% {
-                transform: translateY(-5px) rotate(-4deg);
-            }
-        }
-
-        /* Glow pulse animation */
-        @keyframes glowPulse {
-            0%, 100% {
-                box-shadow: 
-                    0 20px 40px rgba(37, 211, 102, 0.5),
-                    0 0 0 15px rgba(37, 211, 102, 0.15),
-                    0 0 0 30px rgba(37, 211, 102, 0.08);
-            }
-            50% {
-                box-shadow: 
-                    0 25px 50px rgba(37, 211, 102, 0.7),
-                    0 0 0 20px rgba(37, 211, 102, 0.2),
-                    0 0 0 40px rgba(37, 211, 102, 0.1);
-            }
-        }
-
-        /* Rotating ring effect */
-        .whatsapp-float::before {
-            content: '';
-            position: absolute;
-            top: -10px;
-            left: -10px;
-            right: -10px;
-            bottom: -10px;
-            background: conic-gradient(
-                transparent,
-                var(--whatsapp-green),
-                var(--whatsapp-light),
-                var(--whatsapp-dark),
-                transparent
-            );
-            border-radius: 50%;
-            animation: spinRing 3s linear infinite;
-            z-index: -1;
-            opacity: 0.8;
-        }
-
-        @keyframes spinRing {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* Inner glow effect */
-        .whatsapp-float::after {
-            content: '';
-            position: absolute;
-            top: 5px;
-            left: 5px;
-            right: 5px;
-            bottom: 5px;
-            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
-            border-radius: 50%;
-            animation: innerPulse 1.5s ease-in-out infinite;
-        }
-
-        @keyframes innerPulse {
-            0%, 100% {
-                transform: scale(1);
-                opacity: 0.5;
-            }
-            50% {
-                transform: scale(1.1);
-                opacity: 0.8;
-            }
-        }
-
-        /* WhatsApp icon styling */
-        .whatsapp-float i {
-            position: relative;
-            z-index: 2;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
-            transition: all 0.3s ease;
-        }
-
-        @keyframes badgeJump {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-8px);
-            }
-        }
-
-        @keyframes badgeShake {
-            0%, 100% {
-                transform: rotate(0deg);
-            }
-            25% {
-                transform: rotate(-5deg);
-            }
-            75% {
-                transform: rotate(5deg);
-            }
-        }
-
-        /* Floating text label */
-        .whatsapp-label {
-            position: absolute;
-            bottom: 85px;
-            right: 0;
-            background: rgba(0, 0, 0, 0.8);
-            color: white;
-            padding: 8px 15px;
-            border-radius: 25px;
-            font-size: 14px;
-            font-weight: 600;
-            white-space: nowrap;
-            opacity: 0;
-            transform: translateY(10px);
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-        }
-
-        .whatsapp-label::after {
-            content: '';
-            position: absolute;
-            bottom: -8px;
-            right: 20px;
-            width: 0;
-            height: 0;
-            border-left: 8px solid transparent;
-            border-right: 8px solid transparent;
-            border-top: 8px solid rgba(0, 0, 0, 0.8);
-        }
-
-        /* Hover effects */
-        .whatsapp-container:hover .whatsapp-float {
-            transform: scale(1.2) rotate(20deg);
-            animation-play-state: paused;
-            box-shadow: 
-                0 30px 60px rgba(37, 211, 102, 0.8),
-                0 0 0 25px rgba(37, 211, 102, 0.25),
-                0 0 0 50px rgba(37, 211, 102, 0.12);
-        }
-
-        .whatsapp-container:hover .whatsapp-label {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .whatsapp-container:hover .whatsapp-badge {
-            animation: badgeExplode 0.5s forwards;
-        }
-
-        @keyframes badgeExplode {
-            0% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.5);
-            }
-            100% {
-                transform: scale(1);
-            }
-        }
-
-        /* Click effect */
-        .whatsapp-float:active {
-            transform: scale(0.9);
-            transition: transform 0.1s;
-        }
-
-        /* Particle effects container */
-        .particles-container {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        footer {
-            background: var(--dark-bg);
-            color: rgba(255,255,255,0.5);
-            text-align: center;
-            padding: 40px 20px;
-            margin-top: auto;
-            border-radius: 15px 15px 0 0; 
-            position: relative; 
-            overflow: hidden; 
-        }
-
-        /* =========================================
-            9. MOVING ACCENT LINES EFFECT (4-SIDED)
-            ========================================= */
-
-        @keyframes rotate-border {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .accent-border {
-            position: relative; 
-            overflow: hidden; 
-            border: none !important;
-            box-shadow: var(--shadow-3d); 
-            transition: box-shadow 0.3s ease;
-        }
-        
-        .accent-border::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            z-index: -1; 
-            background: conic-gradient(
-                transparent 0deg, 
-                transparent 100deg, 
-                var(--primary) 120deg, 
-                var(--primary-dark) 180deg, 
-                var(--primary) 240deg, 
-                transparent 260deg, 
-                transparent 360deg
-            );
-            animation: rotate-border 4s linear infinite; 
-            will-change: transform;
-        }
-        
-        .accent-border::after {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            right: 2px;
-            bottom: 2px;
-            z-index: 0;
-            background: inherit; 
-            border-radius: inherit;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-        }
-
-        footer.accent-border::after {
-            background: var(--dark-bg);
-            backdrop-filter: none;
-        }
-        
-        .header *, footer * {
-            z-index: 1;
-            position: relative;
-        }
-
-        /* =========================================
-            10. RESPONSIVENESS
-            ========================================= */
-        @media (min-width: 769px) {
-            .grid-row { 
-                display: grid;
-                grid-template-columns: repeat(4, 1fr); 
-                overflow-x: auto;
-                padding: 0;
-                margin-bottom: 25px;
-            }
-            .card { min-width: auto; }
-        }
-
-        @media (max-width: 768px) {
-            .slider-frame { height: 280px; }
-            .header { padding: 10px 20px; border-radius: 12px; } 
-            .header-logo img { max-height: 45px; }
-            .contact-card { grid-template-columns: 1fr; }
-            .contact-visual { text-align: center; padding: 30px; }
-            .contact-links { grid-template-columns: 1fr; }
-            
-            .ticker-updates-text {
-                display: none;
-            }
-            .news-ticker-bar .ticker-badge {
-                padding: 0 15px;
-            }
-            
-            .data-entry-top {
-                grid-template-columns: 1fr;
-            }
-            
-            /* WhatsApp mobile adjustments */
-            .whatsapp-container {
-                bottom: 20px;
-                right: 20px;
-            }
-            
-            .whatsapp-float {
-                width: 65px;
-                height: 65px;
-                font-size: 32px;
-                animation: floatBounce 4s ease-in-out infinite, glowPulse 3s ease-in-out infinite;
-            }
-            
-            .whatsapp-badge {
-                width: 28px;
-                height: 28px;
-                font-size: 12px;
-                top: -5px;
-                right: -5px;
-            }
-            
-            .whatsapp-label {
-                font-size: 12px;
-                padding: 6px 12px;
-                bottom: 75px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .whatsapp-container {
-                bottom: 15px;
-                right: 15px;
-            }
-            
-            .whatsapp-float {
-                width: 60px;
-                height: 60px;
-                font-size: 28px;
-            }
-            
-            .whatsapp-badge {
-                width: 24px;
-                height: 24px;
-                font-size: 10px;
-            }
-        }
-
-        /* =========================================
-            11. MODAL POPUP & NEW BUTTON STYLES
-            ========================================= */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(5px);
-            z-index: 2000; display: none; justify-content: center; align-items: center;
-            opacity: 0; transition: opacity 0.3s ease;
-        }
-        .modal-overlay.active { display: flex; opacity: 1; }
-        .modal-content {
-            background: white; width: 90%; max-width: 600px; border-radius: 20px;
-            padding: 30px; position: relative; box-shadow: var(--shadow-3d);
-            transform: translateY(20px); transition: transform 0.3s ease;
-            max-height: 80vh; overflow-y: auto;
-        }
-        .modal-content {
-            padding-bottom: 80px;
-        }
-        .modal-overlay.active .modal-content { transform: translateY(0); }
-        .modal-close {
-            position: absolute; top: 20px; right: 20px; background: #fff5f6;
-            color: var(--primary); border: none; width: 35px; height: 35px;
-            border-radius: 50%; font-size: 1.2rem; cursor: pointer;
-            display: flex; justify-content: center; align-items: center; transition: 0.3s;
-        }
-        .modal-close:hover { background: var(--primary); color: white; transform: rotate(90deg); }
-        .modal-header { margin-bottom: 20px; border-bottom: 2px solid #f0f2f5; padding-bottom: 10px;}
-        .modal-header h3 { color: var(--text-main); font-size: 1.5rem; }
-        .result-item {
-            background: #f8fafc; padding: 15px; border-radius: 10px; margin-bottom: 15px;
-            border-left: 4px solid var(--primary);
-        }
-        .result-item p { margin-bottom: 5px; font-size: 0.95rem; }
-        .result-item strong { color: var(--text-main); }
-        .loader {
-            border: 4px solid #f3f3f3; border-top: 4px solid var(--primary);
-            border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;
-            margin: 20px auto;
-        }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
-        /* Action Buttons specific styling */
-        .modal-action-btns {
-            display: flex;
-            justify-content: flex-end;
-            gap: 15px;
-            margin-top: 25px;
-            padding-top: 20px;
-            border-top: 2px solid #f0f2f5;
-        }
-        .action-icon-btn {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            color: var(--text-main);
-        }
-        .action-icon-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-        .action-icon-btn#btn-print:hover { color: #3b82f6; border-color: #3b82f6; } 
-        .action-icon-btn#btn-excel:hover { color: #107c41; border-color: #107c41; } 
-        .action-icon-btn#btn-pdf:hover { color: #e20613; border-color: #e20613; } 
-        .action-icon-btn.wa-btn {
-            color: #25d366;
-            border-color: #25d366;
-            background: #f0fdf4;
-        }
-        .action-icon-btn.wa-btn:hover {
-            background: #25d366;
-            color: white;
-        }
-
-        /* Print Specific Styling */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #resultsModal, #resultsModal * {
-                visibility: visible;
-            }
-            #resultsModal {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                height: 100%;
-                background: white;
-                align-items: flex-start;
-                padding: 0;
-            }
-            .modal-content {
-                box-shadow: none;
-                width: 100%;
-                max-width: 100%;
-                transform: none;
-                overflow: visible;
-                height: auto;
-                max-height: none;
-            }
-            .modal-action-btns, .modal-close {
-                display: none !important;
-            }
-            .modal-navigation-buttons {
-                display: none !important;
-            }
-        }
-
-        /* Single dynamic arrow - hidden by default, shown only when needed */
-        .modal-navigation-buttons {
-            position: sticky;
-            bottom: 15px;
-            display: flex;
-            justify-content: flex-end;
-            pointer-events: auto;
-            margin-top: 15px;
-            z-index: 15;
-            visibility: hidden;
-            opacity: 0;
-            transition: visibility 0.2s, opacity 0.2s;
-        }
-        .modal-navigation-buttons.visible {
-            visibility: visible;
-            opacity: 1;
-        }
-        .nav-arrow {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: white;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.12);
-            color: var(--primary);
-            font-size: 1.4rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(4px);
-        }
-        .nav-arrow:hover {
-            background: var(--primary);
-            color: white;
-            transform: translateY(-2px);
-            border-color: var(--primary);
-        }
-        /* Custom styling for the top source tab name in results */
-        .source-tab-label {
-            display: block;
-            font-weight: 800;
-            color: var(--primary);
-            font-size: 1.1rem;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            border-bottom: 1px dashed rgba(255, 15, 57, 0.2);
-            padding-bottom: 5px;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station Inspection</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d91e2a'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='800' text-anchor='middle' fill='white'%3ER%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" id="tc" content="#d91e2a">
+<meta name="color-scheme" content="light dark">
+<script>try{var _t=localStorage.getItem("insTheme");if(_t)document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS & THEME SYSTEM
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --brand-red: #d91e2a;
+  --brand-red-dark: #a8131d;
+  --brand-red-soft: rgba(217, 30, 42, 0.1);
+  --obsidian: #0d1015;
+  --obsidian-2: #161b24;
+
+  --ok: #0e9f6e;
+  --ok-bg: #def7ec;
+  --ok-ink: #03543f;
+  --warn: #d97706;
+  --warn-bg: #fef3c7;
+  --warn-ink: #92400e;
+  --bad: #dc2626;
+  --bad-bg: #fde8e8;
+  --bad-ink: #9b1c1c;
+
+  --bg: #f1f3f7;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --hover: #fef2f2;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 20px 40px -15px rgba(15, 23, 42, 0.22);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --th-bg: #eef2f7;
+  --th-ink: #0f172a;
+  --th-hover: #e2e8f0;
+  --th-srt: #fdecee;
+  --th-line: #d3dce8;
+  --th-f: #e2e8f0;
+  --th-f-ink: #0f172a;
+  --th-icon: #64748b;
+}
+
+html[data-theme="dark"] {
+  --bg: #090b0e;
+  --surface: #11141a;
+  --surface-2: #171c24;
+  --surface-glass: rgba(17, 20, 26, 0.88);
+  --ink: #f8fafc;
+  --ink-2: #cbd5e1;
+  --muted: #8b98a9;
+  --line: #232a36;
+  --line-strong: #323b4b;
+  --hover: rgba(217, 30, 42, 0.12);
+  --ok-bg: rgba(14, 159, 110, 0.16);
+  --ok-ink: #6ee7b7;
+  --warn-bg: rgba(217, 119, 6, 0.18);
+  --warn-ink: #fcd34d;
+  --bad-bg: rgba(220, 38, 38, 0.2);
+  --bad-ink: #fca5a5;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 28px -8px rgba(0, 0, 0, 0.65);
+  --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.85);
+  --th-bg: #161b24;
+  --th-ink: #f1f5f9;
+  --th-hover: #222936;
+  --th-srt: #26161b;
+  --th-line: rgba(255, 255, 255, 0.08);
+  --th-f: #0d1015;
+  --th-f-ink: #ffffff;
+  --th-icon: #94a3b8;
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   2. BASE & RESET
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 13.5px/1.5 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Instant theme switch: transitions are suspended for the frame(s) where variables change */
+html.sw *, html.sw *::before, html.sw *::after { transition: none !important; }
+
+button, .btn, select, input {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  height: 36px;
+  padding: 0 12px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+button, .btn {
+  cursor: pointer;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+button:hover, .btn:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+input:focus, select:focus, button:focus-visible {
+  outline: none;
+  border-color: var(--brand-red);
+  box-shadow: 0 0 0 3px var(--brand-red-soft);
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+.sub { color: var(--muted); font-size: 12px; }
+
+/* ==========================================================================
+   3. EXECUTIVE TOP BAR (GLASSMORPHISM)
+   ========================================================================== */
+.tbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.tbar::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-red) 0%, var(--brand-red-dark) 65%, var(--obsidian) 100%);
+}
+.ti {
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: 11px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.logo {
+  height: 38px;
+  width: auto;
+  max-width: 140px;
+  object-fit: contain;
+  display: block;
+}
+.mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--brand-red), var(--brand-red-dark));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  box-shadow: 0 4px 12px rgba(217, 30, 42, 0.35);
+  flex: none;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-bg);
+}
+.pulse-dot.off {
+  background: var(--warn);
+  box-shadow: 0 0 0 3px var(--warn-bg);
+}
+
+.tact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.clk {
+  text-align: right;
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+  line-height: 1.25;
+}
+.clk b {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+}
+.clk span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--brand-red);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.hb {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.hb.ic {
+  width: 38px;
+  padding: 0;
+  font-size: 16px;
+}
+.hb.pri {
+  background: var(--brand-red);
+  color: #fff;
+  border-color: var(--brand-red);
+  box-shadow: 0 4px 12px -2px rgba(217, 30, 42, 0.4);
+}
+.hb.pri:hover {
+  background: var(--brand-red-dark);
+  border-color: var(--brand-red-dark);
+  transform: translateY(-1px);
+}
+.hb.pri.spin svg {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Dropdown Menu */
+.mm { position: relative; }
+.mmenu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 44px;
+  min-width: 220px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 6px;
+  box-shadow: var(--shadow-lg);
+  z-index: 30;
+}
+.mmenu.on { display: block; animation: fadeDown 0.14s ease-out; }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.mmenu .mi {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mmenu .mi:hover { background: var(--surface-2); color: var(--brand-red); }
+
+/* ==========================================================================
+   4. MAIN CONTAINER & SINGLE-ROW KPI CARDS
+   ========================================================================== */
+.main {
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: 18px 22px 48px;
+}
+
+.off {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn);
+  color: var(--warn-ink);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.off button {
+  height: 30px;
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--warn);
+}
+
+/* Single Row KPI Grid on Desktop */
+.kp {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+}
+.k {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.k.g { border-top-color: var(--ok); }
+.k.a { border-top-color: var(--warn); }
+.k.r { border-top-color: var(--brand-red); }
+.k.ks { cursor: pointer; }
+.k.ks:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--brand-red);
+}
+.k > div { min-width: 0; }
+.k span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k b {
+  display: block;
+  font-size: 21px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.k b small { font-size: 12px; color: var(--muted); font-weight: 600; }
+.k.g b { color: var(--ok); }
+.k.a b { color: var(--warn); }
+.k.r b { color: var(--brand-red); }
+
+.ring {
+  --p: 0;
+  --c: var(--ok);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--line) 0);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ring::after {
+  content: '';
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.ring.a { --c: var(--warn); }
+.ring.r { --c: var(--brand-red); }
+
+/* Always one row (8 cards) above the phone breakpoint; sizes scale with screen width */
+@media (max-width: 1600px) {
+  .kp { gap: 8px; }
+  .k { padding: 10px 10px; gap: 6px; }
+  .k span { white-space: normal; line-height: 1.15; font-size: 9.5px; letter-spacing: 0.02em; margin-bottom: 3px; }
+  .k b { font-size: 19px; }
+}
+@media (max-width: 1280px) {
+  .k { padding: 9px 8px; }
+  .k span { font-size: 9px; }
+  .k b { font-size: 17px; }
+  .k b small { font-size: 10.5px; }
+  .ring { width: 28px; height: 28px; }
+  .ring::after { width: 19px; height: 19px; }
+}
+@media (max-width: 1060px) {
+  .kp { gap: 6px; }
+  .k { padding: 8px 6px; }
+  .k span { font-size: 8px; letter-spacing: 0; }
+  .k b { font-size: 14.5px; letter-spacing: -0.03em; }
+  .k b small { font-size: 9px; }
+  .ring { display: none; }
+}
+
+/* ==========================================================================
+   5. FILTER CONTROL PANEL & CHIPS
+   ========================================================================== */
+.pn {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin-top: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.fl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 9px;
+  align-items: end;
+}
+@media (min-width: 1200px) {
+  .fl { grid-template-columns: 1.35fr 1.05fr 1.05fr 1.15fr 0.9fr 0.9fr 1fr 0.95fr 0.95fr 80px; }
+}
+.fl label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.fl input, .fl select {
+  width: 100%;
+  height: 35px;
+  font-size: 12.5px;
+  background: var(--surface-2);
+}
+.fl input:focus, .fl select:focus { background: var(--surface); }
+
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+.chip {
+  padding: 4px 11px;
+  font-size: 11.5px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  user-select: none;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.chip:hover { border-color: var(--line-strong); color: var(--ink); }
+.chip.on {
+  background: #fdecee;
+  color: var(--brand-red-dark);
+  border-color: #f4b6bb;
+}
+html[data-theme="dark"] .chip.on {
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #fff;
+}
+
+#ftg { display: none; }
+
+/* ==========================================================================
+   6. PAGINATION BAR & DATA TABLE
+   ========================================================================== */
+.pg {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 8px;
+  flex-wrap: wrap;
+}
+.pg b { font-size: 14px; font-weight: 700; }
+.pg-ctrl { display: flex; gap: 6px; align-items: center; }
+.pg-ctrl select, .pg-ctrl button { height: 32px; font-size: 12.5px; }
+
+.tw {
+  overflow: auto;
+  max-height: 75vh;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.tw::-webkit-scrollbar { height: 10px; width: 10px; }
+.tw::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; }
+.tw::-webkit-scrollbar-track { background: transparent; }
+
+table.t {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 12.5px;
+}
+.t th, .t td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  vertical-align: middle;
+  min-width: 155px;
+  max-width: 240px;
+  background: var(--surface);
+}
+.t th { position: sticky; z-index: 3; font-weight: 700; }
+
+.t .h1 th {
+  top: 0;
+  height: 28px;
+  padding: 4px 12px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0f172a;
+  text-align: left;
+  border-bottom: 1px solid var(--th-line);
+}
+.t .h1 th.f {
+  background: var(--th-f);
+  color: var(--th-f-ink);
+}
+
+.t .h2 th {
+  top: 28px;
+  height: 62px;
+  background: var(--th-bg);
+  color: var(--th-ink);
+  cursor: pointer;
+  font-size: 11.5px;
+  line-height: 1.35;
+  font-weight: 600;
+  border-top: 3px solid var(--brand-red);
+  border-right: 1px solid var(--th-line);
+  text-align: left;
+  padding: 6px 12px;
+  user-select: none;
+}
+.t .h2 th:hover { background: var(--th-hover); }
+.t .h2 th.srt {
+  background: var(--th-srt);
+  box-shadow: inset 0 -3px 0 var(--brand-red);
+}
+.hw { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.hl { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.si { font-size: 10px; color: var(--th-icon); flex: none; }
+.si.on { color: var(--brand-red); }
+
+.t .f { position: sticky; z-index: 2; min-width: 0; }
+.t th.f { z-index: 5; }
+.t td.f:nth-child(3), .t th.f:nth-child(3) {
+  box-shadow: 8px 0 14px -8px rgba(0, 0, 0, 0.22);
+}
+
+.t tbody tr { cursor: pointer; }
+.t tbody tr:nth-child(even) td { background: var(--surface-2); }
+.t tbody tr:hover td, .t tbody tr.kb td { background: var(--hover) !important; }
+.t tbody tr:hover td:first-child, .t tbody tr.kb td:first-child {
+  box-shadow: inset 4px 0 0 var(--brand-red);
+}
+.t tbody tr.isn td { background: var(--warn-bg); }
+.t tbody tr.isn td:first-child { box-shadow: inset 4px 0 0 var(--warn); }
+
+.t td:first-child {
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+.t td:first-child::before { content: '#'; opacity: 0.5; }
+.t td > span[dir="auto"]:not(.pl) {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 240px;
+}
+
+.nw {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--brand-red);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+}
+.pl {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.pl.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.pl.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.na { color: var(--muted); opacity: 0.5; }
+
+.sc {
+  display: inline-block;
+  min-width: 56px;
+  text-align: center;
+  padding: 4px 10px;
+  font-weight: 800;
+  font-size: 12px;
+  color: #fff;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.sc.g { background: var(--ok); }
+.sc.a { background: var(--warn); }
+.sc.r { background: var(--brand-red); }
+
+.t td.mt, .t th.mt { min-width: 280px; max-width: 280px; }
+.mw { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; width: 100%; }
+a.mf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+a.mf:hover {
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* Keyboard focus */
+.t tbody tr:focus-visible, .cd:focus-visible { outline: 2px solid var(--brand-red); outline-offset: -2px; }
+.t tbody tr:focus-visible td { background: var(--hover) !important; }
+.t .h2 th:focus-visible { outline: 2px solid var(--brand-red); outline-offset: -3px; background: var(--th-hover); }
+.chip:focus-visible, a.mf:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 100; background: var(--brand-red); color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.skip:focus { left: 8px; }
+@media print { .skip { display: none !important; } }
+
+#msg {
+  text-align: center;
+  color: var(--muted);
+  padding: 36px 16px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   7. MODALS & SINGLE-ROW ACTION TOOLBARS
+   ========================================================================== */
+#modal, #pmodal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 11, 14, 0.85);
+  backdrop-filter: blur(6px);
+  z-index: 25;
+  overflow: auto;
+  padding: 18px 16px;
+}
+#modal.on, #pmodal.on { display: block; animation: fadeIn 0.15s ease-out; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.card { max-width: 900px; margin: 0 auto; }
+#pmodal .card { max-width: 1140px; }
+#pmodal .pd { max-width: 900px; margin: 0 auto; }
+
+.tb {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: nowrap;
+}
+.tb .p {
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #fff;
+}
+.tb .p:hover { background: var(--brand-red-dark); border-color: var(--brand-red-dark); }
+.mck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-right: auto;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mck input { height: 16px; width: 16px; padding: 0; accent-color: var(--brand-red); }
+.kh { color: #94a3b8; font-size: 11.5px; margin-right: 8px; white-space: nowrap; }
+
+/* Single-Row Pending Modal Controls */
+#pmodal .tb {
+  justify-content: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+#pmodal .tb label {
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+#pmodal .tb input[type="date"] {
+  width: 122px;
+  height: 34px;
+  padding: 0 7px;
+  font-size: 12px;
+}
+#pmodal .tb select {
+  height: 34px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+#pmodal #pvw { width: 132px; }
+#pmodal #ptp { width: 128px; }
+#pmodal .tb button {
+  height: 34px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.sheet {
+  background: #fff;
+  color: #0f172a;
+  padding: 14mm 14mm;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+@media screen { .fm, .fd { display: none; } }
+
+/* Screen Report Preview (Larger, Crisp Readability) */
+.pv { font: 14.5px/1.55 'Inter', sans-serif; color: #0f172a; }
+.pvh {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 3px solid var(--brand-red);
+}
+.pvh img { height: 50px; width: auto; max-width: 150px; object-fit: contain; }
+.pvh .lgt { font-size: 28px; font-weight: 800; color: var(--brand-red); letter-spacing: -0.02em; }
+.pvt { font-size: 22px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+.pvs2 { display: none; color: #64748b; font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+.pvs { color: #475569; font-size: 13.5px; margin-top: 3px; font-weight: 500; }
+.pvsc {
+  margin-inline-start: auto;
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  border-radius: 12px;
+  padding: 7px 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.pvm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+.pvm div {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 11px 14px;
+}
+.pvm span {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.pvm b { font-size: 15px; color: #0f172a; }
+
+.pvk { display: flex; gap: 10px; flex-wrap: wrap; }
+.pvk div {
+  flex: 1;
+  min-width: 120px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 11px 14px;
+  text-align: center;
+  background: #fff;
+}
+.pvk b { display: block; font-size: 24px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+.pvk span { font-size: 11.5px; color: #475569; font-weight: 700; text-transform: uppercase; }
+
+.pvg {
+  margin-top: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pvgh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--obsidian);
+  color: #fff;
+  padding: 11px 16px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.pvgh span {
+  background: var(--brand-red);
+  border-radius: 999px;
+  padding: 2px 11px;
+  font-size: 12.5px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.pvr {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 11px 16px;
+  border-top: 1px solid #e2e8f0;
+  align-items: center;
+  font-size: 14px;
+}
+.pvr:nth-child(odd) { background: #f8fafc; }
+.pvr .v {
+  color: #9b1c1c;
+  background: #fde8e8;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.pvn {
+  margin-top: 16px;
+  border-radius: 10px;
+  padding: 16px;
+  background: #def7ec;
+  color: #03543f;
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+}
+.pvrm {
+  margin-top: 16px;
+  border: 1px solid #fcd34d;
+  border-left: 4px solid var(--warn);
+  background: #fffbeb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.pvrm b { display: block; margin-bottom: 5px; color: #92400e; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+.pvft { margin-top: 18px; font-size: 12px; color: #64748b; text-align: center; }
+
+/* ==========================================================================
+   8. A4 PRINT LAYOUTS (BALANCED TEXT: 10-10.5pt body, 8.5pt labels, 16pt titles)
+   ========================================================================== */
+/* Full Report (.fm.pr) */
+.fm.pr { font: 10.5pt/1.45 'Segoe UI', Inter, Arial, Tahoma, sans-serif; color: #111; }
+.fm.pr .top { display: flex; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 2.5px solid #0f172a; }
+.fm.pr .top img { height: 48px; width: auto; max-width: 150px; object-fit: contain; }
+.fm.pr .lgt { font-size: 22pt; font-weight: 800; color: #111; }
+.fm.pr .tl { flex: 1; font: 800 16pt Arial, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; color: #0f172a; }
+.fm.pr .scb { border: 2.5px solid; border-radius: 8px; padding: 4px 14px; font: 800 18pt Arial, sans-serif; background: #fff; }
+.fm.pr .inf { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 12px; }
+.fm.pr .inf td { border: 1px solid #94a3b8; padding: 6px 10px; width: 32%; font-size: 10pt; word-wrap: break-word; }
+.fm.pr .inf td.ik { background: #f1f5f9; color: #334155; font-weight: 700; width: 18%; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; }
+.fm.pr .sum { display: flex; gap: 8px; margin-top: 10px; }
+.fm.pr .sum div { flex: 1; border: 1px solid #94a3b8; border-top: 3px solid #0f172a; border-radius: 5px; background: #f8fafc; padding: 6px 4px; text-align: center; font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; }
+.fm.pr .sum div:nth-child(2) { border-top-color: #0e9f6e; }
+.fm.pr .sum div:nth-child(3) { border-top-color: #dc2626; }
+.fm.pr .sum b { display: block; font-size: 16pt; color: #0f172a; margin-bottom: 1px; line-height: 1.1; }
+.fm.pr .sec { margin-top: 12px; }
+.fm.pr .sh2 { background: #eef2f6; color: #0f172a; border: 1px solid #94a3b8; border-bottom: 0; border-radius: 5px 5px 0 0; padding: 5px 10px; font-size: 9.5pt; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 10px; break-after: avoid; page-break-after: avoid; }
+.fm.pr .sh2 span:last-child { color: #475569; font-weight: 700; white-space: nowrap; }
+.fm.pr .gt { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1px solid #94a3b8; border-top: 0; }
+.fm.pr .gt td { border: 0; border-bottom: 1px solid #cbd5e1; padding: 5px 9px; background: #fff; font-size: 10pt; vertical-align: middle; line-height: 1.35; word-wrap: break-word; }
+.fm.pr .gt tr { break-inside: avoid; page-break-inside: avoid; }
+.fm.pr .gt tr:last-child td { border-bottom: 0; }
+.fm.pr .gt .lb { width: 28%; color: #1e293b; font-weight: 500; }
+.fm.pr .gt .lb.bd { background: #fef2f2; color: #7f1d1d; font-weight: 600; }
+.fm.pr .gt .vl { width: 22%; text-align: left; font-weight: 700; color: #047857; border-right: 1px solid #cbd5e1; font-size: 10pt; }
+.fm.pr .gt .vl:last-child { border-right: 0; }
+.fm.pr .gt .vl.nk { background: #fde8e8; color: #b91c1c; font-weight: 800; }
+.fm.pr .dt { margin: 16px 0 0; font-size: 9pt; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #334155; border-bottom: 1.5px solid #94a3b8; padding-bottom: 3px; break-after: avoid; page-break-after: avoid; }
+.fm.pr .rmk { border: 1px solid #94a3b8; background: #f8fafc; padding: 8px 10px; font-size: 10pt; white-space: pre-wrap; word-wrap: break-word; }
+.fm.pr .none { border: 1.5px solid #047857; background: #ecfdf5; color: #047857; border-radius: 6px; padding: 12px; text-align: center; font-weight: 700; margin-top: 12px; font-size: 10.5pt; }
+.fm.pr .ac { margin-top: 16px; break-inside: avoid; page-break-inside: avoid; }
+.fm .acb { height: 95mm; border: 1px solid #64748b; border-radius: 0 0 5px 5px; background: none; }
+.fm.pr .ai { padding: 5px 2px; font-size: 9.5pt; color: #334155; font-weight: 700; }
+.fm.pr .sig { display: flex; gap: 18px; margin-top: 0; }
+.fm.pr .sig div { flex: 1; border-top: 1.5px solid #111; margin-top: 22mm; padding-top: 4px; font-size: 8.5pt; letter-spacing: 0.05em; text-transform: uppercase; color: #334155; font-weight: 700; }
+
+/* Findings Print (.fx) - ONE table, ONE header row, section bands inside */
+.fx { font: 10.5pt/1.45 'Segoe UI', Arial, Tahoma, sans-serif; color: #111; }
+.fx .hd { display: flex; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 2.5px solid #0f172a; }
+.fx .hd img { height: 48px; width: auto; max-width: 150px; object-fit: contain; }
+.fx .lgt { font-size: 22pt; font-weight: 800; color: #d91e2a; }
+.fx .tt { flex: 1; min-width: 0; }
+.fx h2 { margin: 0; text-transform: uppercase; font-size: 16pt; letter-spacing: 0.03em; color: #111; }
+.fx .sb { font-size: 10pt; color: #475569; margin-top: 2px; font-weight: 500; }
+.fx .cnt { text-align: center; border: 2px solid #d91e2a; border-radius: 8px; padding: 4px 14px; color: #d91e2a; }
+.fx .cnt b { display: block; font-size: 20pt; line-height: 1.1; }
+.fx .cnt span { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+.fx .meta { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr 0.6fr; margin-top: 12px; border: 1px solid #94a3b8; border-radius: 6px; overflow: hidden; }
+.fx .meta div { padding: 6px 10px; border-inline-start: 1px solid #94a3b8; min-width: 0; word-wrap: break-word; }
+.fx .meta div:first-child { border-inline-start: 0; }
+.fx .meta span { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.07em; color: #475569; font-weight: 700; }
+.fx .meta b { font-size: 10.5pt; }
+.fx table.ft2 { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 12px; border: 1px solid #94a3b8; }
+.fx .ft2 thead { display: table-row-group; }
+.fx .ft2 thead th { background: #0f172a; color: #fff; border: 1px solid #0f172a; padding: 6px 9px; font: 700 8.5pt 'Segoe UI', Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; text-align: left; }
+.fx .ft2 thead th.n { text-align: center; }
+.fx .ft2 td { border: 1px solid #94a3b8; padding: 6px 9px; vertical-align: middle; word-wrap: break-word; font-size: 10pt; line-height: 1.35; background: #fff; }
+.fx .ft2 tbody tr { break-inside: avoid; page-break-inside: avoid; }
+.fx .ft2 tbody tr.fr:nth-child(even) td { background: #fafbfd; }
+.fx .ft2 tr.sr { break-after: avoid; page-break-after: avoid; }
+.fx .ft2 tr.sr td { background: #eef2f6; border-left: 5px solid #d91e2a; padding: 5px 10px; font-weight: 800; font-size: 9.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: #0f172a; }
+.fx .ft2 tr.sr em { float: right; font-style: normal; background: #fff; color: #d91e2a; border: 1.5px solid #d91e2a; border-radius: 10px; padding: 0 9px; font-size: 9pt; line-height: 1.5; }
+.fx .ft2 td.n { text-align: center; color: #475569; font-weight: 700; }
+.fx .ft2 td.i { color: #0f172a; font-weight: 500; }
+.fx .ft2 td.v { font-weight: 700; color: #b91c1c; unicode-bidi: plaintext; }
+.fx .ft2 td.r { height: 11mm; }
+.fx .rm2 { margin-top: 14px; border: 1px solid #fcd34d; border-inline-start: 5px solid #d97706; background: #fffbeb; padding: 8px 12px; font-size: 10pt; white-space: pre-wrap; word-wrap: break-word; break-inside: avoid; }
+.fx .rm2 b { display: block; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.07em; color: #92400e; margin-bottom: 3px; }
+.fx .none { border: 1.5px solid #047857; color: #047857; background: #ecfdf5; border-radius: 6px; padding: 14px; text-align: center; font-weight: 700; margin-top: 14px; font-size: 10.5pt; }
+.fx .ac2 { margin-top: 14px; break-inside: avoid; page-break-inside: avoid; }
+.fx .ac2 .sh { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-inline-start: 5px solid #d91e2a; background: #eef2f6; padding: 5px 10px; font-weight: 800; font-size: 9.5pt; letter-spacing: 0.04em; text-transform: uppercase; }
+.fx .ac2 .ln { height: 95mm; border: 1px solid #64748b; background: none; margin-top: 6px; }
+.fx .sg { display: flex; gap: 20px; margin-top: 0; }
+.fx .sg div { flex: 1; border-top: 1.5px solid #111; padding-top: 4px; margin-top: 22mm; font-size: 8.5pt; color: #334155; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Pending / Completed Status Report (.pd) */
+.pd { background: #fff; padding: 14mm 14mm; font: 10.5pt/1.45 'Segoe UI', Arial, Tahoma, sans-serif; color: #111; border-radius: var(--radius-lg); }
+.pd .pdh { display: flex; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 3px double #0f172a; }
+.pd .pdh img { height: 48px; width: auto; max-width: 150px; object-fit: contain; }
+.pd .lgt { font-size: 22pt; font-weight: 800; color: #d91e2a; }
+.pd .pdt { flex: 1; min-width: 0; }
+.pd h2 { margin: 0; font-size: 16pt; text-transform: uppercase; letter-spacing: 0.03em; color: #0f172a; }
+.pd .pdsb { font-size: 10pt; color: #475569; margin-top: 2px; font-weight: 500; }
+.pd .pdk { display: flex; gap: 8px; margin-top: 12px; }
+.pd .pdk div { flex: 1; border: 1px solid #94a3b8; border-radius: 6px; padding: 6px 4px; text-align: center; background: #f8fafc; color: #334155; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.pd .pdk b { display: block; font-size: 19pt; line-height: 1.15; color: #0f172a; margin-top: 1px; }
+.pd .pdk .rd b { color: #b91c1c; }
+.pd .pdk .gn b { color: #047857; }
+.pd .pdp { height: 10px; border: 1px solid #94a3b8; border-radius: 6px; margin-top: 10px; overflow: hidden; background: #fee2e2; }
+.pd .pdp i { display: block; height: 100%; background: #0e9f6e; }
+.pd .pds { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; background: #eef2f6; border-inline-start: 5px solid #d91e2a; padding: 5px 10px; font-weight: 800; font-size: 9.5pt; letter-spacing: 0.04em; text-transform: uppercase; break-after: avoid; page-break-after: avoid; }
+.pd .pds.gd { border-inline-start-color: #0e9f6e; }
+.pd .pds.am { border-inline-start-color: #d97706; }
+.pd table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.pd th, .pd td { border: 1px solid #94a3b8; padding: 5px 9px; text-align: left; vertical-align: middle; background: #fff; word-wrap: break-word; font-size: 10pt; line-height: 1.35; }
+.pd th { background: #f1f5f9; color: #334155; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.pd tbody tr:nth-child(even) td { background: #fafbfd; }
+.pd tr { break-inside: avoid; page-break-inside: avoid; }
+.pd .n { width: 36px; text-align: center; color: #475569; font-weight: 700; }
+.pd .rk { height: 9mm; }
+.pd .sp { display: inline-block; padding: 1px 9px; border-radius: 10px; font-weight: 700; color: #fff; font-size: 9.5pt; }
+.pd .sp.g { background: #0e9f6e; }
+.pd .sp.a { background: #d97706; }
+.pd .sp.r { background: #dc2626; }
+.pd .ok2 { border: 1.5px solid #047857; color: #047857; background: #ecfdf5; border-radius: 6px; padding: 12px; text-align: center; font-weight: 700; margin-top: 14px; font-size: 10.5pt; }
+.pd .note { margin-top: 12px; font-size: 10.5pt; color: #475569; }
+
+/* ==========================================================================
+   9. A4 PAPER PRINT MEDIA QUERIES (CLEAN MARGINS & ZERO CLIPPING)
+   ========================================================================== */
+@page {
+  size: A4 portrait;
+  margin: 14mm 14mm 16mm;
+  @bottom-left { content: "Stations Inspection"; font: 8.5pt Arial, sans-serif; color: #475569; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8.5pt Arial, sans-serif; color: #475569; }
+}
+
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  thead { display: table-header-group; }
+  .tbar, .main, .tb, #toast { display: none !important; }
+  #modal, #pmodal {
+    position: static !important;
+    background: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
+  }
+  .card, #pmodal .card {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .sheet, .pd, #pmodal .pd {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .sheet a { color: #111; text-decoration: none; }
+  .pv, .fm, .fd { display: none; }
+  body:not([data-pm]) .fm, body[data-pm="full"] .fm, body[data-pm="find"] .fd { display: block !important; }
+  body[data-pm="pend"] #modal { display: none !important; }
+  body[data-pm="pend"] #pmodal { display: block !important; }
+  body[data-nm="1"] .fm .mdsec { display: none !important; }
+  .pd .sp.g, .pd .sp.a, .pd .sp.r { background: #fff; color: #111; border: 1.5px solid #334155; }
+}
+
+/* ==========================================================================
+   10. TOAST & MOBILE RESPONSIVE CARDS
+   ========================================================================== */
+#toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: var(--obsidian);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--brand-red);
+  font-weight: 600;
+  font-size: 13px;
+  z-index: 40;
+  display: none;
+  box-shadow: var(--shadow-lg);
+}
+#toast.on { display: block; animation: fadeIn 0.2s ease; }
+
+#cards { display: none; }
+
+@media screen and (max-width: 720px) {
+  body { font-size: 14px; -webkit-text-size-adjust: 100%; }
+  .ti { padding: 10px 14px; }
+  .clk, #kpi, #chips, .tw { display: none !important; }
+  .ti { padding: 8px 12px; gap: 8px; }
+  .brand { gap: 9px; flex: 1 1 auto; }
+  .brand > div:not(.mark) { min-width: 0; }
+  .brand h1 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status-pill { max-width: 100%; font-size: 10.5px; margin-top: 1px; }
+  .status-pill #upd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .logo { height: 32px; max-width: 86px; }
+  .mark { width: 34px; height: 34px; font-size: 17px; }
+  .tact { gap: 6px; flex: none; }
+  .tact .hb { width: 40px; height: 40px; padding: 0; font-size: 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+  .tact .hb.ic { font-size: 17px; }
+  .tact .hb svg { width: 17px; height: 17px; }
+  .mmenu { position: fixed; top: 58px; right: 10px; left: auto; min-width: 230px; max-width: calc(100vw - 20px); }
+  .mmenu .mi { height: 46px; font-size: 14px; }
+  .main { padding: 12px 12px 36px; }
+  .pn { margin-top: 0; padding: 12px; }
+  .fl { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fl > div { display: none; }
+  .fl > div:first-child { display: block; grid-column: 1 / -1; }
+  .pn.open .fl > div { display: block; }
+  .fl > div:nth-child(2), .fl > div:nth-child(3) { grid-column: 1 / -1; }
+  .fl input, .fl select { height: 42px; font-size: 16px; }
+  #ftg { display: flex; width: 100%; margin-top: 10px; height: 40px; background: var(--surface-2); }
+  .pg { margin: 12px 2px 4px; }
+  .pg > div:last-child, .pg .sub { display: none; }
+
+  #cards { display: grid; gap: 12px; margin-top: 8px; }
+  .cd {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+  }
+  .cd.sg { border-left-color: var(--ok); }
+  .cd.sa { border-left-color: var(--warn); }
+  .cd.sr { border-left-color: var(--brand-red); }
+  .cd.isn { background: var(--warn-bg); }
+  .cd .ch { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .cd .ch b { font-size: 16px; }
+  .cd .cm { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .cd .cs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .cd .cs span { background: var(--bad-bg); color: var(--bad-ink); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 700; }
+  .cd .cr { margin-top: 10px; font-size: 13px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .cd .cp { margin-top: 10px; }
+
+  #modal, #pmodal { padding: 0; }
+  .tb { position: sticky; top: 0; z-index: 5; background: var(--obsidian); margin: 0; padding: 10px; justify-content: space-between; flex-wrap: wrap; }
+  #pmodal .tb { flex-wrap: wrap; }
+  #pmodal .tb label { width: 48%; flex: 1 1 44%; }
+  #pmodal .tb input[type="date"], #pmodal #pvw, #pmodal #ptp { width: 100%; height: 38px; font-size: 15px; }
+  .tb { min-height: 62px; padding: 9px 66px 9px 12px; align-items: center; }
+  .tb button, .tb .p { height: 38px; flex: 1 1 auto; }
+  #prf, #pr, #ppr, .kh { display: none; }
+  /* Big round close button, pinned top-right of the sticky bar (always visible while scrolling) */
+  #cl, #pcl {
+    position: absolute; top: 9px; right: 10px;
+    width: 46px; height: 46px; min-width: 46px; padding: 0; flex: none;
+    border-radius: 50%; border: 0;
+    background: var(--brand-red); color: #fff;
+    font-size: 0; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  }
+  #cl::before, #pcl::before { content: "\2715"; font-size: 20px; font-weight: 800; }
+  #cl:active, #pcl:active { transform: scale(0.94); }
+  .mck { margin-right: 0; font-size: 13px; }
+  /* Hide the 7 info/KPI cards in the mobile report view (header already shows station, date, score) */
+  .pvm, .pvk, .pvft { display: none; }
+  .pvs2 { display: block; }
+  .sheet, .pd { border-radius: 0; padding: 14px 12px 28px; }
+  .pvr { grid-template-columns: 1fr; gap: 6px; }
+  #toast { left: 12px; right: 12px; bottom: 12px; text-align: center; }
+}
+
+/* Phones (portrait + landscape) and touch tablets: compact report popup */
+@media screen and (max-width: 900px), screen and (pointer: coarse) and (max-width: 1100px) {
+  .pvm, .pvk, .pvft { display: none !important; }
+  .pvs2 { display: block; }
+  #modal, #pmodal { padding: 0; }
+  .tb { position: sticky; top: 0; z-index: 5; background: var(--obsidian); margin: 0; min-height: 62px; padding: 9px 66px 9px 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  .tb button, .tb .p { height: 38px; flex: 1 1 auto; }
+  #prf, #pr, #ppr, .kh { display: none; }
+  #cl, #pcl {
+    position: absolute; top: 9px; right: 10px;
+    width: 46px; height: 46px; min-width: 46px; padding: 0; flex: none;
+    border-radius: 50%; border: 0;
+    background: var(--brand-red); color: #fff;
+    font-size: 0; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  }
+  #cl::before, #pcl::before { content: "\2715"; font-size: 20px; font-weight: 800; }
+  #cl:active, #pcl:active { transform: scale(0.94); }
+  .mck { margin-right: 0; font-size: 13px; }
+  .sheet, .pd { border-radius: 0; padding: 14px 12px 28px; }
+}
+</style>
 </head>
 <body>
-    
-    <audio id="backgroundMusic" loop>
-        <source src="your-music-file.mp3" type="audio/mpeg">
-    </audio>
+<a class="skip" href="#q">Skip to search</a>
 
-    <div class="header-wrapper">
-        <header class="header vibrate-and-play-link accent-border"> 
-            <div class="header-logo">
-                <img src="company-logo.png" alt="Reben">
-            </div>
-        </header>
+<header class="tbar">
+  <div class="ti">
+    <div class="brand">
+      <img src="logo.png" alt="Reben" class="logo" onerror="this.outerHTML='<div class=mark>R</div>'">
+      <div>
+        <h1>Stations Inspection</h1>
+        <div class="status-pill"><span class="pulse-dot" id="pdot"></span><span id="upd">Connecting to Google Sheets…</span></div>
+      </div>
     </div>
-
-    <div class="ticker-container">
-        <div class="news-ticker-bar vibrate-and-play-link">
-            <div class="ticker-badge">LIVE <span class="ticker-updates-text">‎‎ UPDATES</span></div>
-            <div class="ticker-wrapper">
-                <div class="ticker-content" id="ticker-content">
-                    <div class="ticker-item"><i class="fas fa-bolt"></i> Welcome to Reben-Live Updates.</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="slider-container">
-        <div class="slider-frame">
-            <div class="slide active">
-                <img src="image-1.jpg" alt="Office">
-                <div class="slide-content">
-                    <h2>Welcome to<br>Reben</h2>
-                </div>
-            </div>
-            <div class="slide"><img src="image-2.jpg" alt="Slide 2"></div>
-            <div class="slide"><img src="image-3.jpg" alt="Slide 3"></div>
-            
-            <div class="dots-container">
-                <div class="dot active vibrate-and-play-link" data-index="0"></div> 
-                <div class="dot vibrate-and-play-link" data-index="1"></div>
-                <div class="dot vibrate-and-play-link" data-index="2"></div>
-            </div>
-        </div>
-    </div>
-
-    <div class="grid-section">
-        <div class="grid-padding-wrapper">
-            <div class="section-header">
-                <h2 class="section-title">Quick Access</h2>
-                <div style="height: 2px; flex: 1; background: linear-gradient(90deg, var(--primary), transparent); opacity: 0.3;"></div>
-            </div>
-        </div>
-        
-        <div class="grid-row">
-            <a href="https://docs.google.com/spreadsheets/d/1k-2trbMhyzRm9Ch6f1Ex3UU8_riJ9wMWNxomofKOGPA/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-cubes"></i></div>
-                <span>Stations Stock & Sale</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1ywvL0IrfBlFkVCSew4JjIHuKGTfuAck15OMTJCkCh-U/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-chart-pie"></i></div>
-                <span>February Stock & Sale Report</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1kJ4RV3nQ-IThH1N_AIIS1S5s5TjqK4YlAdChR_kWLwM/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-clipboard-list"></i></div>
-                <span>Daily Stocks</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1SbvKdOLDfTXtm40zdmh_M6cqOKKoVFCXSyCXyOwDAx8/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-search-location"></i></div>
-                <span>Station Inspections</span>
-            </a>
-        </div>
-
-        <div class="grid-row">
-            <a href="https://docs.google.com/spreadsheets/d/1jKWKJ4oWsMNH-9qHyDEhUTCrA5CDNAQU9HAbTjOaTr0/edit?usp=sharing" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-headset"></i></div>
-                <span>Trips Report</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1aoAcpQe3gbg3viwZHFvykgAKS1A_PgjgLp2sq8skEMY/edit?usp=sharing" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-calendar-check"></i></div>
-                <span>Truck Maintenance</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1tN3qOIfCXI-DZGJdh4Dl6uTmK-5_Iji_XVJNiYKtwYI/edit?usp=sharing" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-book-reader"></i></div>
-                <span>Truck Inspection</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1z9w1XyoiPpSMSnSfBDB-3WLahjXv8Lu16ZtcqhOM7iQ/edit?usp=sharing" class="card vibrate-and-play-link" target="_blank">
-    <div class="card-icon-box"><i class="fas fa-bullhorn"></i></div>
-    <span>Company Vehicle Monthly ODO Meter</span>
-</a>
-        </div>
-        
-        <div class="grid-row">
-            <a href="https://docs.google.com/spreadsheets/d/1-rC8WxLB2YSByIX6ErgDQkDTzLG8xx_I9KTUHXt-A2c/edit?usp=sharing" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-envelope-open-text"></i></div>
-                <span>Monthly Sales Report</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1rD64arA84ApL7lisOXo_ITlQ6OuFgrNQ_QZafiv9Gqg/edit?usp=sharing" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-truck"></i></div>
-                <span>Transportation Fee</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1enpYJsfSpg7HvI1m6-xJNMJU2xUDKM9w/edit?usp=sharing&ouid=105527693019117548372&rtpof=true&sd=true" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-code-branch"></i></div>
-                <span>Need to Verify</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1PkSsc4Aznig3z8D96pf8W9FeOf3p-IEf/edit?usp=sharing&ouid=105527693019117548372&rtpof=true&sd=true" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-project-diagram"></i></div>
-                <span>Daily Truck Refueling</span>
-            </a>
-        </div>
-        
-        <div class="grid-row">
-            <a href="https://drive.google.com/file/d/1YbGXNJEzw5jkP01YljEMTjWzOXKS78k-/view?usp=sharing" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-users-cog"></i></div>
-                <span>Stations List</span>
-            </a>
-            <a href="https://mozahidreben.github.io/test2/" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-calculator"></i></div>
-                <span>Calculator</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1yZKE2AUHxrsDnWn7ES33fhEOMhf6kOFqulYXM7VfzIA/edit?usp=sharing" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-server"></i></div>
-                <span>Reben Marketing</span>
-                
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1TOAr2tIAhNoiyeqVFbOgtt7U_rwjcmbQt5FB1lvYA2c/edit?usp=sharing" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-database"></i></div>
-                <span>January Stock</span>
-            </a>
-        </div>
-
-        <div class="grid-row">
-        <a href="https://chatgpt.com/" target="_blank" class="card vibrate-and-play-link">
-        <div class="card-icon-box">
-            <img
-            src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/ChatGPT-Logo.svg/960px-ChatGPT-Logo.svg.png"
-            width="40"
-            height="40"
-            alt="ChatGPT Logo"
-            >
-        </div>
-        <span>ChatGPT</span>
-        </a>
-            <a href="https://mozahidreben.github.io/Diagram/" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-file-invoice"></i></div>
-                <span>Diagram</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1-CdkXlCfCRg_bBI2ti5ZMuDtwUYNdFsRD61D_nfbIt0/edit?gid=1589708902#gid=1589708902" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-tasks"></i></div>
-                <span>March Stations Stock & Sales</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1RCrLDIluGx5xbzLJGHAJMD7qME-Ko7eCcsrsrVgGsYA/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-clock"></i></div>
-                <span>Station Maintenance</span>
-            </a>
-        </div>
-
-        <div class="grid-row">
-            <a href="https://docs.google.com/spreadsheets/d/1NXEpjsrDw0aBP5eUcLUZsgYnLszYAfhtlRUptr5vUxQ/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-users"></i></div>
-                <span>April Station Stock</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1OKwRH1qcVH2_OQPFQFhBWgqNKAd2CQssfsQkaZQASW8/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-wallet"></i></div>
-                <span>May Stocks & Sales</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1YKroAeDj63sM1H8vFbFViPBCedTlw4scMJNnRVVPcwk/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-comment-dots"></i></div>
-                <span>Complaint Records</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1fNfvTbZhIRIvBFbP3i9T8pmsxbc3fvQ9uVEtkSZ_JO8/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-truck-moving"></i></div>
-                <span>New Reben App Sales</span>
-            </a>
-        </div>
-
-         <div class="grid-row">
-            <a href="https://docs.google.com/spreadsheets/d/1ORQEPCRdgX70VPxF6H1qgNVYs5OI2deGGnIt5oI9Q1c/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-users"></i></div>
-                <span>June Stocks</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/18_ol60GUDO1IzWfck_pWsCGFaq9dW1_tjT8BReRsvzc/edit?gid=1589708902#gid=1589708902" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-wallet"></i></div>
-                <span>July Stocks</span>
-            </a>
-            <a href="https://mozahidreben.github.io/dashboard/" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-comment-dots"></i></div>
-                <span>Test</span>
-            </a>
-            <a href="https://mozahidreben.github.io/Hasad/" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-kiwi-bird"></i></div>
-                <span>Hasad</span>
-            </a>
-        </div>
-
-        <div class="grid-row">
-            <a href="https://docs.google.com/spreadsheets/d/1Sml2E1aqXBMoezhlgexkQCXfDW5U8X1aTusr-98o68Y/edit?gid=445907926#gid=445907926" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-star"></i></div>
-                <span>August Stock</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1K11dmdvnDXcivW0RQWHsuddV49rEmehoLKAJsl-c3hg/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-chart-line"></i></div>
-                <span>September Stock</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1HbAuS9PPt5mg8Q3B_7wo8q4ZDoBECOkKrCjvbNbHOP4/edit?gid=445907926#gid=445907926" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-file-alt"></i></div>
-                <span>October Stock</span>
-            </a>
-            <a href="#" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-map-marked-alt"></i></div>
-                <span>New Link 4</span>
-            </a>
-        </div>
-
-        <div class="grid-row">
-            <a href="#" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-cog"></i></div>
-                <span>New Link 5</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1aXa0mVYT_BBgEa0RNu4Hmqq9mCHWtW4DahcS_btrUHo/edit?usp=sharing" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-gas-pump"></i></div>
-                <span>Station Evaluation survey</span>
-            </a>
-            <a href="https://mozahidreben.github.io/salesreport/#a=February&b=October" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-bell"></i></div>
-                <span>Sales Report</span>
-            </a>
-            <a href="https://mozahidreben.github.io/Continued-Stock/" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-briefcase"></i></div>
-                <span>Continued Stock</span>
-            </a>
-        </div>
-
-        <div class="grid-row">
-            <a href="https://mozahidreben.github.io/truckdashboard/" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-truck"></i></div>
-                <span>Truck Dashboard</span>
-            </a>
-            <a href="https://mozahidreben.github.io/Stationsinspection/" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-calendar-alt"></i></div>
-                <span>Stations Inspection Dashboard</span>
-            </a>
-            <a href="#" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-toolbox"></i></div>
-                <span>New Link 11</span>
-            </a>
-            <a href="#" target="_blank" class="card vibrate-and-play-link">
-                <div class="card-icon-box"><i class="fas fa-flag"></i></div>
-                <span>New Link 12</span>
-            </a>
-        </div>
-    </div> 
-    
-    <div class="data-entry-container">
-        <div class="data-entry-top">
-            <div class="input-group">
-                <label>SELECT REGION</label>
-                <select id="region-select" class="custom-select border-red">
-                    <option value="" selected>All Regions / Clear</option>
-                    <option value="Central">Central</option>
-                    <option value="East">East</option>
-                    <option value="West">West</option>
-                    <option value="North">North</option>
-                    <option value="South">South</option>
-                </select>
-            </div>
-            
-            <div class="input-group">
-                <label>SELECT ITEM</label>
-                <input id="station-input" list="station-options" class="custom-select border-grey" placeholder="Type or Select Item...">
-                <datalist id="station-options"></datalist>
-            </div>
-            
-            <div class="input-group">
-                <label>CATEGORY</label>
-                <input id="category-input" list="category-options" class="custom-select border-grey" placeholder="Type or Select Category...">
-                <datalist id="category-options">
-                    <option value="Maintenance">
-                    <option value="Sale">
-                    <option value="Trip">
-                    <option value="Details">
-                    <option value="Count"></option>
-                    <option value="Category 3">
-                </datalist>
-            </div>
-            
-            <div class="input-group">
-                <label>UPLOAD DATA</label>
-                <a href="YOUR_GOOGLE_FORM_LINK_HERE" target="_blank" class="custom-btn border-red vibrate-and-play-link">
-                    Enter Data Carefully
-                </a>
-            </div>
-        </div>
-        
-        <button class="search-db-btn vibrate-and-play-link">
-            <i class="fas fa-search"></i> Search Database Records
+    <div class="tact">
+      <div class="clk">
+        <b id="cd"></b>
+        <span id="ct"></span>
+      </div>
+      <div class="mm">
+        <button class="hb" id="mb" aria-haspopup="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          Actions
         </button>
-    </div>
-
-    <div class="contact-section">
-        <div class="contact-card">
-            <div class="contact-visual">
-                <h3>Get in Touch</h3>
-                <p>We are online 24/7 to support your operations.</p>
-            </div>
-            <div class="contact-links">
-                <a href="tel:+966573008727" class="c-item vibrate-and-play-link">
-                    <div class="c-icon"><i class="fas fa-phone-alt"></i></div>
-                    <div class="c-detail">
-                        <h4>Call Support</h4>
-                        <div>+966 (573) 00-8727</div>
-                    </div>
-                </a>
-                
-                <a href="mailto:reben@msaken-almejdl.com" class="c-item vibrate-and-play-link">
-                    <div class="c-icon"><i class="fas fa-envelope"></i></div>
-                    <div class="c-detail">
-                        <h4>Email Us</h4>
-                        <div>reben@msaken.com</div>
-                    </div>
-                </a>
-                
-                <a href="#" class="c-item vibrate-and-play-link">
-                    <div class="c-icon"><i class="fas fa-map-marker-alt"></i></div>
-                    <div class="c-detail">
-                        <h4>Visit HQ</h4>
-                        <div>Dirab Road, Riyadh</div>
-                    </div>
-                </a>
-            </div>
+        <div class="mmenu" id="mm">
+          <button class="mi" id="pdb">📋 Pending &amp; Status Report</button>
+          <button class="mi" id="ex">⬇ Export Filtered CSV</button>
+          <label class="mi">📂 Import Local CSV<input type="file" id="fl" accept=".csv" hidden></label>
         </div>
+      </div>
+      <button class="hb ic" id="thm" title="Toggle Theme (T)" aria-label="Toggle light / dark theme">🌙</button>
+      <button class="hb pri" id="rf" title="Refresh Data (R)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        Refresh
+      </button>
     </div>
+  </div>
+</header>
 
-    <div class="app-downloads">
-        <a href="https://play.google.com/store/apps/details?id=com.techsoft.bob.reben_worker" target="_blank" class="vibrate-and-play-link">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play">
-        </a>
-        <a href="https://apps.apple.com/app/464298168" target="_blank" class="vibrate-and-play-link">
-            <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="App Store">
-        </a>
+<main class="main">
+  <div class="off" id="off">
+    <span id="offt"></span>
+    <button id="offb">Retry Sync</button>
+  </div>
+
+  <section id="kpi" class="kp"></section>
+
+  <section class="pn">
+    <div class="fl">
+      <div>
+        <label>Quick Search</label>
+        <input id="q" list="dq" autocomplete="off" placeholder="Search station, inspector, finding… ( / )">
+      </div>
+      <div>
+        <label>Station</label>
+        <input id="fs" list="ds" autocomplete="off" placeholder="All stations">
+      </div>
+      <div>
+        <label>Inspector</label>
+        <input id="fi" list="di" autocomplete="off" placeholder="All inspectors">
+      </div>
+      <datalist id="dq"></datalist>
+      <datalist id="ds"></datalist>
+      <datalist id="di"></datalist>
+      <div>
+        <label>Section with Findings</label>
+        <select id="fsec"></select>
+      </div>
+      <div>
+        <label>Rating Tier</label>
+        <select id="fr">
+          <option value="">All Tiers</option>
+          <option value="g">Good (90% +)</option>
+          <option value="a">Fair (75 – 89%)</option>
+          <option value="r">Poor (&lt; 75%)</option>
+        </select>
+      </div>
+      <div>
+        <label>Audit Status</label>
+        <select id="fm">
+          <option value="">All Audits</option>
+          <option value="bad">With Findings</option>
+          <option value="ok">Zero Findings</option>
+          <option value="uni">Uniform Issue</option>
+          <option value="cam">Camera Issue</option>
+        </select>
+      </div>
+      <div>
+        <label>Network Type</label>
+        <select id="ft">
+          <option value="">Combined Network</option>
+          <option value="o">Operation Only</option>
+          <option value="f">Franchise Only (F)</option>
+        </select>
+      </div>
+      <div>
+        <label>From Date</label>
+        <input type="date" id="d1">
+      </div>
+      <div>
+        <label>To Date</label>
+        <input type="date" id="d2">
+      </div>
+      <div>
+        <button id="rs" style="width:100%">Reset</button>
+      </div>
     </div>
+    <button id="ftg" type="button">⚙ More Filters</button>
+    <div class="chips" id="chips"></div>
+  </section>
 
-    <div class="whatsapp-container">
-        <div class="whatsapp-label">Chat with us!</div>
-        <div class="whatsapp-badge"></div>
-        <a href="https://wa.me/+966573008727?text=Assalamu Alaikum" target="_blank" class="whatsapp-float vibrate-and-play-link">
-            <i class="fab fa-whatsapp"></i>
-            <div class="particles-container"></div>
-        </a>
+  <div class="pg" style="display:none">
+    <div>
+      <b id="cnt"></b>
+      <span class="sub"> · Click any row to open A4 report &amp; findings · Click headers to sort</span>
     </div>
+    <div class="pg-ctrl">
+      <select id="ps">
+        <option value="25">25 rows</option>
+        <option value="50">50 rows</option>
+        <option value="100" selected>100 rows</option>
+        <option value="9999">All rows</option>
+      </select>
+      <button id="pv">‹</button>
+      <span id="pi" class="sub mono"></span>
+      <button id="nx">›</button>
+    </div>
+  </div>
 
-    <div class="modal-overlay" id="resultsModal">
-        <div class="modal-content">
-            <button class="modal-close" id="closeModal"><i class="fas fa-times"></i></button>
-            <div class="modal-header">
-                <h4>Designed By- Mozahid</h4>
-            </div>
-            <div class="modal-body" id="modalBody">
-                </div>
-            <div class="modal-navigation-buttons" id="modalNavButtons">
-                <button class="nav-arrow" id="dynamicArrowBtn" title="Scroll to opposite end"><i class="fas fa-arrow-down"></i></button>
-            </div>
+  <div class="tw" role="region" aria-label="Inspections table">
+    <table class="t">
+      <thead id="th"></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+
+  <div id="cards"></div>
+  <div id="msg">Loading inspection telemetry…</div>
+</main>
+
+<!-- Inspection Detail & Print Modal -->
+<div id="modal" role="dialog" aria-modal="true" aria-label="Inspection report">
+  <div class="card">
+    <div class="tb">
+      <label class="mck"><input type="checkbox" id="pmed" checked> Include media links in print</label>
+      <span class="kh">← → Prev / Next · Esc Close</span>
+      <button class="p" id="prf">Print Findings (A4)</button>
+      <button class="p" id="pr">Print Full Report (A4)</button>
+      <button id="cl">Close</button>
+    </div>
+    <div id="rep" class="sheet"></div>
+  </div>
+</div>
+
+<!-- Pending / Completed Status Modal (Single-Row Toolbar) -->
+<div id="pmodal" role="dialog" aria-modal="true" aria-label="Pending and completed status report">
+  <div class="card">
+    <div class="tb">
+      <label>From <input type="date" id="p1"></label>
+      <label>To <input type="date" id="p2"></label>
+      <button id="ptm">This Month</button>
+      <label>View
+        <select id="pvw">
+          <option value="all">All Stations</option>
+          <option value="pend">Pending Only</option>
+          <option value="done">Completed Only</option>
+        </select>
+      </label>
+      <label>Network
+        <select id="ptp">
+          <option value="all">Combined</option>
+          <option value="o">Operation Only</option>
+          <option value="f">Franchise Only (F)</option>
+        </select>
+      </label>
+      <button class="p" id="pcp">Copy for WhatsApp</button>
+      <button class="p" id="ppr">Print Status</button>
+      <button id="pcl">Close</button>
+    </div>
+    <div id="prep" class="pd"></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SHEET = '1SbvKdOLDfTXtm40zdmh_M6cqOKKoVFCXSyCXyOwDAx8';
+const GID = '17632750';
+const URL_ = `https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&gid=${GID}`;
+
+const SECS = [
+  ['Fuel Dispensers', 5, 7],
+  ['Air & Water', 8, 9],
+  ['Equipment & Safety', 10, 13],
+  ['Exterior & Site', 14, 24],
+  ['Building & Office', 25, 28],
+  ['Tank Area', 29, 44],
+  ['Toilets', 45, 53],
+  ['Staff', 54, 55]
+];
+
+const SCOL = {
+  'Info': '#e2e8f0',
+  'Remarks & Media': '#fbcfe8',
+  'Fuel Dispensers': '#fde68a',
+  'Air & Water': '#bae6fd',
+  'Equipment & Safety': '#ddd6fe',
+  'Exterior & Site': '#bbf7d0',
+  'Building & Office': '#fed7aa',
+  'Tank Area': '#fecaca',
+  'Toilets': '#a5f3fc',
+  'Staff': '#f5d0fe',
+  'Notes': '#e2e8f0'
+};
+
+const FN = {
+  'Fuel Dispensers': 'FUEL EQUIPMENT - SECTION',
+  'Air & Water': 'SERVICE EQUIPMENT',
+  'Equipment & Safety': 'OFFICE EQUIPMENT',
+  'Exterior & Site': 'ROADS SECTION - ROADS - LANDSCAPING - LIGHTS',
+  'Building & Office': 'BUILDINGS AND DECORATION',
+  'Tank Area': 'FUEL TANK EQUIPMENT',
+  'Toilets': 'TOILETS',
+  'Staff': 'STAFF BEHAVIOUR & UNIFORM'
+};
+
+const STN = [
+  'Dawasir 01', 'Tayri', 'Khashra', 'Hurmila', 'Hota 01', 'Tharmada', 'Dawasir 02', 'Hanish',
+  'AL Dar Baidah', 'AL Kharaj', 'Bilal', 'Sagir 01', 'Aziziyah', 'Badar', 'Hota 02', 'Damam Road',
+  'AL Reen', 'Khouf', 'Dharat laban', 'Dariya', 'Shediyah', 'Dilam', 'AL Ruweda', 'Auj Shola',
+  'Bisha', 'Shakra Kng Fsl Rd', 'AL Rass', 'Muhamadiya SHQ Rd', 'HASA 11 DHRN FSL', 'AL - Hasa 10',
+  'AL - Hasa 03', 'AL - Hasa 04', 'AL - Hasa 05', 'AL - Hasa 08', 'AL - Hasa 09', 'Hafar AL Batin',
+  'AL - Hasa 07', 'Qaisumah', 'Taif', 'REDWAN', 'Ardiyah', 'Yary', 'Jeddah Rahmaniya', 'Domat',
+  'Rafha', 'Auqlia 01', 'Auqlia 02', 'AL Jouf', 'Arar', 'Auqlia 03', 'Thagar', 'Dharan AL Junub 2',
+  'Naj-Sharf Markab', 'Naj 10 - Prince Sultana Rd', 'Najran 08', 'Najran 01', 'Najran 06',
+  'Najran 03', 'Najran 02', 'Najran 05', 'Najran 07', 'Najran 04', 'Nimra', 'Shorora 02',
+  'Jizan Daheka', 'Shorora 04', 'Shorora 03', 'Shawaiah', 'Makkah Firdous', 'AL Majardah',
+  'Rimah Ghelanah (F)', 'Shroq Jizan (F)', 'Zulfi 01 (F)', 'Khamis Mutair (F)', 'AL Hussainiyah (F)',
+  'Buradah (F)', 'Uthman (AL Hasa Road) (F)', 'Tathleeth (F)', 'Shrorora Aziziyah (F)', 'Sagir 2 (F)',
+  'Sagir 3 (F)', 'Jeddah 1 - (AL Mahamid) (F)', 'Jeddah 2 - (AL Sawary) (F)',
+  'Jeddah 3 - (AL Harazat) (F)', 'Jeddah 4 (AL Laith (Tufail ) (F)', 'AL Rass (F)', 'Mijhnub (F)',
+  'AL Lithad (Afif) (F)', 'AL Khanaq Badar AL Junub (F)', 'North Shorfa Prince Sultan'
+];
+
+let REC = [], H = [], C = [], VIEW = [];
+const S = { hid: new Set(), sk: 'ts', sd: -1, cf: {}, pg: 0 };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const OKRE = /^(ok|okay|ok\.|good|yes|yas|fine|ok ok|جيد|جيدة|مقبول|تمام)$/i;
+const rate = s => s >= 90 ? 'g' : s >= 75 ? 'a' : 'r';
+const nz = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const isF = n => /\(F\)\s*$/.test(String(n || '').trim());
+const okT = (n, t) => !t || t == 'all' || (t == 'f') == isF(n);
+const lis = d => isNaN(d) ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const fd8 = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const label = h => String(h).replace(/\s+/g, ' ').split(/[\u0600-\u06FF]/)[0].replace(/[\s\-–(]+$/, '').trim();
+
+function csv(t) {
+  const o = []; let r = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) {
+      if (c == '"') { if (t[i + 1] == '"') { f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c == '"') q = true;
+    else if (c == ',') { r.push(f); f = ''; }
+    else if (c == '\n' || c == '\r') {
+      if (c == '\r' && t[i + 1] == '\n') i++;
+      r.push(f); f = ''; o.push(r); r = [];
+    } else f += c;
+  }
+  if (f || r.length) { r.push(f); o.push(r); }
+  return o;
+}
+
+const FR = [['id', 'ID'], ['st', 'Station Name'], ['sc', 'Score']];
+const LF = [0, 0, 96, 256];
+
+function build(rows) {
+  if (!rows || !rows.length) return;
+  H = rows[0].map(x => x.trim());
+  while (H.length && !H[H.length - 1]) H.pop();
+
+  const img = H.findIndex(h => /IMAGE/i.test(h));
+  const rem = H.findIndex(h => /^Remarks/i.test(h));
+  const L = H.map(label);
+
+  C = [
+    { k: 'ts', l: L[0] || 'Timestamp', s: 'Info', g: r => r.ts },
+    { k: 'by', l: L[2] || 'Supervisor', s: 'Info', g: r => r.by },
+    { k: 'date', l: L[4] || 'Date', s: 'Info', g: r => r.date },
+    { k: 'rem', l: L[rem] || 'Remarks', s: 'Remarks & Media', g: r => r.remarks },
+    { k: 'ph', l: L[img] || 'Images / Videos', s: 'Remarks & Media', g: r => r.photos.length, ph: 1 }
+  ];
+
+  SECS.forEach(([n, a, b]) => {
+    for (let i = a; i <= b && i < H.length; i++) {
+      C.push({ k: 'c' + i, i, l: L[i], s: n, chk: 1, g: r => (r.v[i] || '').trim() });
+    }
+  });
+
+  for (let i = 0; i < H.length; i++) {
+    if ([0, 1, 2, 3, 4, rem, img].includes(i) || SECS.some(s => i >= s[1] && i <= s[2])) continue;
+    C.push({ k: 'c' + i, i, l: L[i] || H[i] || ('Column ' + (i + 1)), s: 'Notes', g: r => (r.v[i] || '').trim() });
+  }
+
+  FR[0][1] = L[1] || 'ID';
+  REC = rows.slice(1).filter(r => r[1] && r[3]).map(v => {
+    const secs = SECS.map(([n, a, b]) => {
+      const it = [];
+      for (let i = a; i <= b && i < H.length; i++) {
+        const x = (v[i] || '').trim();
+        if (x) it.push({ l: L[i], v: x, ok: OKRE.test(x) });
+      }
+      const ok = it.filter(x => x.ok).length;
+      return { n, it, ok, bad: it.length - ok, p: it.length ? Math.round(ok / it.length * 100) : null };
+    });
+    const all = secs.flatMap(s => s.it);
+    const ok = all.filter(x => x.ok).length;
+    return {
+      v, id: v[1], by: (v[2] || '').trim(), st: (v[3] || '').trim(),
+      date: v[4] || '', ts: v[0] || '', secs, ok, total: all.length,
+      bad: all.length - ok, score: all.length ? Math.round(ok / all.length * 100) : 0,
+      remarks: (v[rem] || '').trim(),
+      photos: ((v[img] || '').match(/https?:\/\/[^\s,]+/g) || []),
+      find: all.filter(x => !x.ok).map(x => x.l + ' ' + x.v).join(' ') + ' ' + (v[rem] || '')
+    };
+  }).sort((a, b) => new Date(b.ts) - new Date(a.ts));
+
+  REC.forEach((r, i) => r.n = i);
+
+  const opt = (a, t) => `<option value="">${t}</option>` + [...new Set(a)].filter(Boolean).sort().map(s => `<option>${esc(s)}</option>`).join('');
+  const dl = a => [...new Set(a)].filter(Boolean).sort().map(s => `<option value="${esc(s)}">`).join('');
+
+  $('ds').innerHTML = dl(REC.map(r => r.st));
+  $('di').innerHTML = dl(REC.map(r => r.by));
+  $('dq').innerHTML = dl(REC.map(r => r.st).concat(REC.map(r => r.by)));
+  $('fsec').innerHTML = opt(SECS.map(s => s[0]), 'Any Section');
+
+  $('chips').innerHTML = '<span class="sub" style="font-weight:600;margin-right:4px">Visible Groups:</span>' +
+    SECS.map(s => `<span class="chip${S.hid.has(s[0]) ? '' : ' on'}" data-s="${s[0]}" tabindex="0" role="button">${s[0]}</span>`).join('') +
+    `<span class="chip${S.hid.has('Info') ? '' : ' on'}" data-s="Info" tabindex="0" role="button">Info</span>` +
+    `<span class="chip${S.hid.has('Remarks & Media') ? '' : ' on'}" data-s="Remarks &amp; Media" tabindex="0" role="button">Remarks &amp; Media</span>` +
+    `<span class="chip${S.hid.has('Notes') ? '' : ' on'}" data-s="Notes" tabindex="0" role="button">Other</span>`;
+
+  $('upd').textContent = 'Live Sync · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  $('pdot').classList.remove('off');
+  document.querySelector('.pg').style.display = 'flex';
+
+  head();
+  run();
+  $('msg').style.display = REC.length ? 'none' : 'block';
+  if (!REC.length) $('msg').textContent = 'No inspection records found.';
+}
+
+function head() {
+  const V = C.filter(c => !S.hid.has(c.s)), g = [];
+  V.forEach(c => {
+    const l = g[g.length - 1];
+    l && l.s == c.s ? l.n++ : g.push({ s: c.s, n: 1 });
+  });
+  const W = [96, 160, 78];
+  const fz = (i, w) => `class="f" style="left:${LF[i]}px;min-width:${w}px;max-width:${w}px"`;
+  const ic = k => S.sk == k ? `<span class="si on">${S.sd > 0 ? '▲' : '▼'}</span>` : '<span class="si">⇅</span>';
+
+  $('th').innerHTML = `
+    <tr class="h1">
+      ${FR.map((f, i) => `<th ${fz(i + 1, W[i])}></th>`).join('')}
+      ${g.map(x => `<th colspan="${x.n}" style="background:${SCOL[x.s] || '#e2e8f0'}">${x.s}</th>`).join('')}
+    </tr>
+    <tr class="h2">
+      ${FR.map((f, i) => `<th ${fz(i + 1, W[i])} data-k="${f[0]}" tabindex="0" role="columnheader" aria-sort="${S.sk == f[0] ? (S.sd > 0 ? 'ascending' : 'descending') : 'none'}"><div class="hw"><span class="hl">${esc(f[1])}</span>${ic(f[0])}</div></th>`).join('')}
+      ${V.map(c => `<th data-k="${c.k}" tabindex="0" role="columnheader" aria-sort="${S.sk == c.k ? (S.sd > 0 ? 'ascending' : 'descending') : 'none'}"${c.ph ? ' class="mt"' : ''} title="${esc(c.l)}" style="border-top-color:${SCOL[c.s] || '#d91e2a'}"><div class="hw"><span class="hl">${esc(c.l)}</span>${ic(c.k)}</div></th>`).join('')}
+    </tr>`;
+  $('th').querySelectorAll('.h2 th').forEach(t => t.classList.toggle('srt', t.dataset.k == S.sk));
+}
+
+function filt(r) {
+  const q = $('q').value.toLowerCase(), fs = $('fs').value.trim().toLowerCase(), fi = $('fi').value.trim().toLowerCase();
+  const fr = $('fr').value, fm = $('fm').value, fsec = $('fsec').value, d1 = $('d1').value, d2 = $('d2').value;
+
+  if (fs && !r.st.toLowerCase().includes(fs)) return 0;
+  if (fi && !r.by.toLowerCase().includes(fi)) return 0;
+  if (fr && rate(r.score) != fr) return 0;
+  if (q && !(r.st + ' ' + r.by + ' ' + r.id + ' ' + r.find).toLowerCase().includes(q)) return 0;
+  if (fm == 'bad' && !r.bad) return 0;
+  if (fm == 'ok' && r.bad) return 0;
+
+  const sv = n => r.secs.find(s => s.n == n);
+  if (fm == 'uni' && !(sv('Staff').it[0] && !sv('Staff').it[0].ok)) return 0;
+  if (fm == 'cam' && !r.secs[2].it.some(x => /camera/i.test(x.l) && !x.ok)) return 0;
+  if (fsec && !sv(fsec).bad) return 0;
+  if (!okT(r.st, $('ft').value)) return 0;
+
+  const d = new Date(r.date), iso = lis(d);
+  if (d1 && iso < d1 || d2 && iso > d2) return 0;
+  return 1;
+}
+
+function run() {
+  VIEW = REC.filter(filt);
+  const c = C.find(c => c.k == S.sk);
+  const gv = r => S.sk == 'sc' ? r.score : S.sk == 'id' ? +r.id : S.sk == 'st' ? r.st : S.sk == 'ts' ? +new Date(r.ts) : c ? (c.chk ? (c.g(r) ? (OKRE.test(c.g(r)) ? 1 : 0) : 2) : c.g(r)) : 0;
+
+  VIEW.sort((a, b) => {
+    const x = gv(a), y = gv(b);
+    const c1 = (x > y ? 1 : x < y ? -1 : 0) * S.sd;
+    return c1 || ((+b.id || 0) - (+a.id || 0));
+  });
+
+  stats();
+  S.pg = 0;
+  body();
+}
+
+const mico = u => /\.(mp4|mov|webm|avi|mkv|3gp|m4v)(\?|$)/i.test(u) ? '🎥' : /\.(jpe?g|png|gif|webp|heic|bmp)(\?|$)/i.test(u) ? '🖼' : '📎';
+const mlinks = r => '<div class="mw">' + r.photos.slice(0, 10).map((u, i) => `<a class="mf" href="${esc(u)}" target="_blank" rel="noopener" title="Open file ${i + 1}">${mico(u)} ${i + 1}</a>`).join('') + (r.photos.length > 10 ? `<span class="na">+${r.photos.length - 10}</span>` : '') + '</div>';
+
+function body() {
+  const ps = +$('ps').value, tot = VIEW.length, pages = Math.max(1, Math.ceil(tot / ps));
+  S.pg = Math.min(S.pg, pages - 1);
+  const V = C.filter(c => !S.hid.has(c.s)), rows = VIEW.slice(S.pg * ps, S.pg * ps + ps);
+
+  $('tb').innerHTML = rows.map(r => `
+    <tr data-n="${r.n}" tabindex="0"${isNew(r) ? ' class="isn"' : ''}>
+      <td class="f" style="left:0;min-width:96px;max-width:96px">${esc(r.id)}</td>
+      <td class="f" style="left:96px;min-width:160px;max-width:160px"><b>${esc(r.st)}</b>${isNew(r) ? '<span class="nw">NEW</span>' : ''}</td>
+      <td class="f" style="left:256px;min-width:78px;max-width:78px"><span class="sc ${rate(r.score)}">${r.score}%</span></td>
+      ${V.map(c => {
+        const x = c.g(r);
+        return `<td${c.ph ? ' class="mt"' : ''}>${
+          c.chk
+            ? (x ? `<span class="pl ${OKRE.test(x) ? 'ok' : 'bad'}" title="${esc(x)}" dir="auto">${OKRE.test(x) ? 'OK' : esc(x)}</span>` : '<span class="na">—</span>')
+            : c.ph
+              ? (x ? mlinks(r) : '<span class="na">—</span>')
+              : `<span dir="auto">${esc(x)}</span>`
+        }</td>`;
+      }).join('')}
+    </tr>`).join('');
+
+  $('cards').innerHTML = rows.map(r => `
+    <div class="cd s${rate(r.score)}${isNew(r) ? ' isn' : ''}" data-n="${r.n}" tabindex="0" role="button">
+      <div class="ch">
+        <div>
+          <b>${esc(r.st)}</b>${isNew(r) ? '<span class="nw">NEW</span>' : ''}
+          <div class="sub mono">#${esc(r.id)} · ${esc(r.date)}</div>
         </div>
+        <span class="sc ${rate(r.score)}">${r.score}%</span>
+      </div>
+      <div class="cm">
+        <span dir="auto">Supervisor: <b>${esc(r.by) || '—'}</b></span>
+        <span class="pl ${r.bad ? 'bad' : 'ok'}">${r.bad ? r.bad + ' finding' + (r.bad > 1 ? 's' : '') : 'All OK'}</span>
+      </div>
+      ${r.bad ? `<div class="cs">${r.secs.filter(x => x.bad).map(x => `<span>${esc(x.n)} · ${x.bad}</span>`).join('')}</div>` : ''}
+      ${r.remarks ? `<div class="cr" dir="auto">${esc(r.remarks)}</div>` : ''}
+      ${r.photos.length ? `<div class="cp">${mlinks(r)}</div>` : ''}
+    </div>`).join('');
+
+  $('pi').textContent = `${S.pg + 1} / ${pages}`;
+  $('cnt').textContent = `Showing ${tot} of ${REC.length} inspections`;
+}
+
+function stats() {
+  const dd1 = $('d1').value, dd2 = $('d2').value, nw0 = new Date();
+  const ST = stnStat(dd1 || lis(new Date(nw0.getFullYear(), nw0.getMonth(), 1)), dd2 || lis(nw0));
+  const pl = (dd1 || dd2 ? 'Range' : 'Month') + ($('ft').value == 'f' ? ' · F' : $('ft').value == 'o' ? ' · Op' : '');
+  const n = VIEW.length, avg = n ? Math.round(VIEW.reduce((a, r) => a + r.score, 0) / n) : 0, bad = VIEW.reduce((a, r) => a + r.bad, 0);
+
+  const st = {};
+  VIEW.forEach(r => {
+    const o = st[r.st] = st[r.st] || { o: 0, t: 0 };
+    r.secs.forEach(s => { o.o += s.ok; o.t += s.it.length; });
+  });
+  const E = Object.entries(st);
+  const poor = E.filter(([, o]) => o.t && o.o / o.t < 0.75).length;
+
+  $('kpi').innerHTML = `
+    <div class="k g ks" data-v="done" title="Click to view completed stations">
+      <div><span>Completed · ${pl}</span><b>${ST.done}<small> / ${ST.tot}</small></b></div>
     </div>
-
-    <div id="pdf-container" style="display:none;"></div>
-
-    <footer class="accent-border">
-        <p>© 2026 Reben Company. All Rights Reserved.</p>
-        <p style="font-size: 0.8rem; margin-top: 5px;">
-  <a href="#" target="_blank" style="text-decoration:none; color:inherit; display:inline-flex; align-items:center;">
-    Designed by Mozahid
-    <i class="fas fa-arrow-up-right-from-square" style="margin-left:6px; font-size:10px;"></i>
-  </a>
-</p>
-    </footer>
-
-    <script>
-        /* =========================================
-           SECURITY NOTICE:
-           - Fetching data securely from Google Apps Script Web App.
-           - Ensure your Apps Script deployment is set to "Execute as: Me"
-             and "Who has access: Anyone".
-           - No sensitive data is ever written from this client.
-        ========================================= */
-
-        document.addEventListener("DOMContentLoaded", () => {
-            
-            // --- 0. DYNAMIC GOOGLE SHEET TICKER LOGIC (MULTIPLE LINKS CONSTANT SPEED) ---
-            const TICKER_WEB_APP_URLS = [
-                "https://script.google.com/macros/s/AKfycbyJHgVMUdXFu0ycjF5umernPUk4U0sryWGSj0oXMcoKebkzSgSzm1gJP8XpRpt_WZZ58Q/exec",
-                // ADD MORE WEB APP LINKS HERE LIKE THIS:
-                // "YOUR_SECOND_LINK_HERE",
-                // "YOUR_THIRD_LINK_HERE"
-            ];
-
-            function fetchTickerUpdates() {
-                if (!TICKER_WEB_APP_URLS || TICKER_WEB_APP_URLS.length === 0) return;
-
-                const fetchPromises = TICKER_WEB_APP_URLS.map(url => 
-                    fetch(url)
-                        .then(res => res.json())
-                        .catch(err => {
-                            console.error("Failed to load ticker data from a URL:", err);
-                            return []; 
-                        })
-                );
-
-                Promise.all(fetchPromises)
-                    .then(resultsArray => {
-                        let combinedData = [];
-                        
-                        resultsArray.forEach(data => {
-                            if (Array.isArray(data)) {
-                                combinedData = combinedData.concat(data);
-                            }
-                        });
-
-                        const tickerContent = document.getElementById('ticker-content');
-                        if (tickerContent && Array.isArray(combinedData) && combinedData.length > 0) {
-                            tickerContent.innerHTML = ''; // Clear default HTML
-                            
-                            // Adding greeting text
-                            const defaultMsgDiv = document.createElement('div');
-                            defaultMsgDiv.className = 'ticker-item';
-                            defaultMsgDiv.innerHTML = `<i class="fas fa-bolt"></i> Welcome to Reben-Live Updates.`;
-                            tickerContent.appendChild(defaultMsgDiv);
-                            
-                            const icons = ['fa-info-circle', 'fa-exclamation-circle', 'fa-bell'];
-                            
-                            combinedData.forEach((row, index) => {
-                                let msg = "";
-                                if (typeof row === 'string') {
-                                    msg = row;
-                                } else if (Array.isArray(row)) {
-                                    msg = row.filter(val => val !== null && val !== "").join(" - ");
-                                } else if (typeof row === 'object') {
-                                    msg = Object.values(row).filter(val => val !== null && val !== "").join(" - ");
-                                }
-
-                                if(msg && msg.trim() !== "") {
-                                    const icon = icons[index % icons.length];
-                                    const itemDiv = document.createElement('div');
-                                    itemDiv.className = 'ticker-item';
-                                    itemDiv.innerHTML = `<i class="fas ${icon}"></i> ${msg}`;
-                                    tickerContent.appendChild(itemDiv);
-                                }
-                            });
-
-                            // Duplicate content for a seamless loop
-                            const originalItems = tickerContent.innerHTML;
-                            tickerContent.innerHTML += originalItems; 
-
-                            // Calculate Duration for Constant Speed
-                            // Aiming for ~80 pixels per second
-                            const scrollWidth = tickerContent.scrollWidth / 2;
-                            const speed = 80; 
-                            const duration = scrollWidth / speed;
-
-                            // Apply dynamic duration to the animation
-                            tickerContent.style.animationDuration = duration + "s";
-                        }
-                    })
-                    .catch(err => console.error("Failed to process ticker data:", err));
-            }
-            
-            // Initiate Ticker Data Fetch
-            fetchTickerUpdates();
-
-            // --- 1. Audio & Vibration Logic ---
-            const backgroundMusic = document.getElementById('backgroundMusic');
-            let musicStarted = false;
-
-            function playMedia() {
-                if ("vibrate" in navigator) navigator.vibrate(50);
-                if (!musicStarted && backgroundMusic) {
-                    backgroundMusic.volume = 0.3;
-                    backgroundMusic.play().then(() => { musicStarted = true; }).catch(() => {});
-                }
-            }
-
-            document.querySelectorAll('.vibrate-and-play-link').forEach(el => {
-                el.addEventListener('click', playMedia);
-            });
-            document.body.addEventListener('click', playMedia, { once: true });
-
-
-            // --- 2. Reliable Synchronous Scrolling Logic (Mobile) ---
-            const rows = document.querySelectorAll('.grid-row');
-            let isSyncing = false;
-            let syncTimeout;
-
-            if (rows.length > 0) {
-                rows.forEach(row => {
-                    row.addEventListener('scroll', function() {
-                        if (window.innerWidth >= 769) return;
-                        if (isSyncing) return;
-
-                        isSyncing = true;
-                        const currentScrollLeft = this.scrollLeft;
-
-                        rows.forEach(otherRow => {
-                            if (otherRow !== this) {
-                                otherRow.scrollLeft = currentScrollLeft;
-                            }
-                        });
-
-                        clearTimeout(syncTimeout);
-                        syncTimeout = setTimeout(() => {
-                            isSyncing = false;
-                        }, 20); 
-                    }, { passive: true });
-                });
-            }
-
-
-            // --- 3. Slider Logic ---
-            const slides = document.querySelectorAll(".slide");
-            const dots = document.querySelectorAll(".dot");
-            let index = 0;
-            let slideInterval;
-
-            function showSlide(i) {
-                if (slides.length === 0) return;
-                i = i % slides.length;
-                if (i < 0) i = slides.length - 1;
-
-                slides.forEach(s => s.classList.remove("active"));
-                dots.forEach(d => d.classList.remove("active"));
-                slides[i].classList.add("active");
-                dots[i].classList.add("active");
-                index = i;
-            }
-
-            function nextSlide() {
-                showSlide(index + 1);
-            }
-
-            function startAuto() { slideInterval = setInterval(nextSlide, 5000); }
-            function stopAuto() { clearInterval(slideInterval); }
-
-            dots.forEach(dot => {
-                dot.addEventListener("click", () => {
-                    showSlide(parseInt(dot.dataset.index));
-                    stopAuto();
-                    startAuto();
-                });
-            });
-
-            if (slides.length > 0) {
-                showSlide(0);
-                startAuto();
-            }
-
-            // --- 4. Region to Dynamic Station Selection Logic (UPDATED STATION LISTS) ---
-            const regionStations = {
-                "Central": [
-                    "Truck", "Hurmila", "1-Mar-2026", "Tharmada", "ALL", "Hota 01", "Dariya", "Dawadmi Nora", "Bisha",
-                    "AL Kharaj", "AL Dar Baidah", "Aziziyah", "Bilal", "Badar", "Hota 02", "Khouf",
-                    "Damam Road", "Shediyah", "AL Reen", "Muhamadiya SHQ Rd", "Hanish", "Sagir 01",
-                    "Dharat laban", "Dilam", "Auj Shola", "AL Rass", "Dhurmah", "AL Ruweda",
-                    "Dawasir 02", "Dawasir 01", "Shawaiyah", "Khashra", "Tayri"
-                ],
-                "East": [
-                    "AL - Hasa 04", "AL - Hasa 05", "AL - Hasa 09", "Hafar AL Batin", "AL - Hasa 08",
-                    "AL - Hasa 10", "AL - Hasa 03", "AL - Hasa 07", "HASA 11 DHRN FSL", "Qaisumah"
-                ],
-                "West": [
-                    "REDWAN", "Yary", "Jeddah Rahmaniya", "Taif", "Ardiyah"
-                ],
-                "North": [
-                    "Rafha", "Domat", "AL Jouf", "Auqlia 01", "Auqlia 02", "Auqlia 03", "Arar"
-                ],
-                "South": [
-                    "Dharan AL Junub 2", "Thagar", "Nimra", "Shorora 02", "Najran 04", "Najran 03",
-                    "Najran 01", "Najran 02", "Najran 05", "Najran 06", "Najran 07", "Najran 08",
-                    "Naj-Sharf Markab", "Jizan Daheka",
-                    "ASHOK", "MUTAKIRU", "ABDULAI", "SALMAN", "KAMLESH", "AFROJ", "RASHID AMIDU",
-                    "PHEKAN YADAV", "PRADIP RAMTEL", "AITARAM TAMANG", "ATIF", "KRISHNA TAMANG",
-                    "MOHIN IRFAN", "ARUN THARU", "ABDUL MUTLIB", "SANJAY THARU", "FARMAN ALI",
-                    "SUHAIL KHAN", "MUSHAHID MALVA", "VIM Narayan", "SURINDRA MAHTO", "CHANDRA BAHADUR",
-                    "SADDAM", "BUDDA", "MOHAMMAD WASIM", "TIJANI MUSAH", "JIBRIL", "SUBHASH",
-                    "ABDULAI A RAHMAN", "FAISAL", "ISSAKA ABUBAKARI", "SAGAR RAM", "MAYAKYE",
-                    "GANESH LAMA", "SELMAN TAMANG", "FAROOQ", "MD. ALAM", "WASIM", "FAIZAN", "GULFAM",
-                    "IRFAN YAMEEN", "JISHAN IQBAL", "JISHAN MUSTAFA", "JUBAIR", "MAJID", "NAJIM",
-                    "SHAHE AALAM", "WASIM YUSUF", "HARIS", "JITENDRA", "MOHSIN", "NADEEM", "VAKEEL",
-                    "ALAY", "FURKAN", "NAUSHAD", "SHAHID", "WAJID", "ATIK", "JAMEEL", "ASIF", "SACHIN",
-                    "BABA ABUBAKARI"
-                ]
-            };
-
-            const regionSelect = document.getElementById('region-select');
-            const stationInput = document.getElementById('station-input');
-            const stationOptions = document.getElementById('station-options');
-            const categoryInput = document.getElementById('category-input');
-
-            if (regionSelect && stationInput && stationOptions) {
-                
-                const populateAllStations = () => {
-                    stationOptions.innerHTML = '';
-                    Object.values(regionStations).flat().forEach(station => {
-                        const option = document.createElement('option');
-                        option.value = station;
-                        stationOptions.appendChild(option);
-                    });
-                };
-                
-                populateAllStations();
-
-                regionSelect.addEventListener('change', function() {
-                    const selectedRegion = this.value;
-                    stationOptions.innerHTML = ''; 
-
-                    if (selectedRegion && regionStations[selectedRegion]) {
-                        regionStations[selectedRegion].forEach(station => {
-                            const option = document.createElement('option');
-                            option.value = station;
-                            stationOptions.appendChild(option);
-                        });
-                    } else {
-                        populateAllStations();
-                    }
-                });
-            }
-
-            // --- 5. GOOGLE SHEETS DATABASE SEARCH & ORDER RENDERING ---
-            
-            let globalDataCache = [];
-            let isDataReady = false;
-
-            const WEB_APP_URLS = [
-                "https://script.google.com/macros/s/AKfycbzYfDA37mAH6baNnFaHvzzSap3xpxMmAA9fLn1fTV9qIVTdcllng4WrEvL1ybXQw8RKmw/exec",
-                "https://script.google.com/macros/s/AKfycbzPwWK4IcFhoDvOdWKlFWkpjCRGC7AEmVxwCzFbq8XF7ilbom1rVLzz_gfcjVyUXPuG/exec"
-            ];
-
-            function fetchGoogleSheetData() {
-                const searchBtnElem = document.querySelector('.search-db-btn');
-                if (searchBtnElem) searchBtnElem.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing Live Data...';
-
-                const fetchPromises = WEB_APP_URLS.map(url => fetch(url).then(response => response.json()));
-
-                Promise.all(fetchPromises)
-                    .then(resultsArray => {
-                        let combinedData = [];
-                        let hasError = false;
-
-                        resultsArray.forEach(data => {
-                            if (data.error) {
-                                console.error("Apps Script Error:", data.error);
-                                hasError = true;
-                            } else if (Array.isArray(data)) {
-                                combinedData = combinedData.concat(data);
-                            }
-                        });
-
-                        if (hasError && combinedData.length === 0) {
-                            if (searchBtnElem) searchBtnElem.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Sync Error';
-                            return;
-                        }
-
-                        globalDataCache = combinedData;
-                        isDataReady = true;
-                        if (searchBtnElem) searchBtnElem.innerHTML = '<i class="fas fa-search"></i> Search Database Records';
-                    })
-                    .catch(err => {
-                        console.error("Fetch error:", err);
-                        if (searchBtnElem) searchBtnElem.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Offline / Error';
-                    });
-            }
-
-            fetchGoogleSheetData();
-            
-            const searchBtn = document.querySelector('.search-db-btn');
-            const modalOverlay = document.getElementById('resultsModal');
-            const closeModal = document.getElementById('closeModal');
-            const modalBody = document.getElementById('modalBody');
-            const modalContentElem = document.querySelector('#resultsModal .modal-content');
-            const navButtons = document.getElementById('modalNavButtons');
-            const dynamicArrowBtn = document.getElementById('dynamicArrowBtn');
-
-            function toggleArrowVisibility() {
-                if (!modalContentElem || !navButtons) return;
-                const isOverflowing = modalContentElem.scrollHeight > modalContentElem.clientHeight;
-                if (isOverflowing) {
-                    navButtons.classList.add('visible');
-                } else {
-                    navButtons.classList.remove('visible');
-                }
-            }
-
-            function updateArrowDirection() {
-                if (!modalContentElem || !dynamicArrowBtn) return;
-                const scrollTop = modalContentElem.scrollTop;
-                const maxScroll = modalContentElem.scrollHeight - modalContentElem.clientHeight;
-                const isAtBottom = maxScroll - scrollTop <= 5;
-                if (isAtBottom) {
-                    dynamicArrowBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
-                    dynamicArrowBtn.title = "Go to top";
-                } else {
-                    dynamicArrowBtn.innerHTML = '<i class="fas fa-arrow-down"></i>';
-                    dynamicArrowBtn.title = "Go to bottom";
-                }
-            }
-
-            if (modalContentElem) {
-                modalContentElem.addEventListener('scroll', () => {
-                    updateArrowDirection();
-                });
-            }
-
-            if (searchBtn && regionSelect && stationInput && categoryInput) {
-                searchBtn.addEventListener('click', () => {
-                    const regionRaw = regionSelect.value;
-                    const stationRaw = stationInput.value.trim();
-                    const categoryRaw = categoryInput.value.trim();
-                    
-                    const region = regionRaw && regionRaw !== "" ? regionRaw : null;
-                    const station = stationRaw && stationRaw !== "" ? stationRaw : null;
-                    const category = categoryRaw && categoryRaw !== "" ? categoryRaw : null;
-
-                    if (!region && !station && !category) {
-                        alert("Please provide at least one search criteria (Region, Item, or Category).");
-                        return;
-                    }
-
-                    modalOverlay.classList.add('active');
-                    if (navButtons) navButtons.classList.remove('visible');
-
-                    if (!isDataReady) {
-                        modalBody.innerHTML = '<div class="loader"></div><p style="text-align:center;">Downloading database for the first time, please wait...</p>';
-                        const checkInterval = setInterval(() => {
-                            if (isDataReady) {
-                                clearInterval(checkInterval);
-                                executeSearch();
-                            }
-                        }, 500);
-                        return;
-                    }
-
-                    executeSearch();
-
-                    function executeSearch() {
-                        modalBody.innerHTML = '';
-                        let combinedData = globalDataCache;
-
-                        if (combinedData.length === 0) {
-                            modalBody.innerHTML = '<p style="text-align:center; color: #64748b;">No records found in database.</p>';
-                            toggleArrowVisibility();
-                            return;
-                        }
-
-                        combinedData = combinedData.filter(item => {
-                            const searchRegion = region ? region.toLowerCase().trim() : null;
-                            const searchItem = station ? station.toLowerCase().trim() : null;
-                            const searchCategory = category ? category.toLowerCase().trim() : null;
-
-                            if (!searchRegion && !searchCategory && searchItem) {
-                                return Object.values(item).some(val => 
-                                    val !== null && val !== undefined && String(val).toLowerCase().includes(searchItem)
-                                );
-                            }
-
-                            const myOrder = item["_column_order"];
-                            if (!myOrder || myOrder.length < 3) return false;
-
-                            const offset = (myOrder[0] === "Source_Tab") ? 1 : 0;
-                            const colA_Header = myOrder[offset + 0];
-                            const colB_Header = myOrder[offset + 1];
-                            const colC_Header = myOrder[offset + 2];
-
-                            const valA = String(item[colA_Header] || "").toLowerCase().trim();
-                            const valB = String(item[colB_Header] || "").toLowerCase().trim();
-                            const valC = String(item[colC_Header] || "").toLowerCase().trim();
-
-                            const matchRegion = !searchRegion || (valA === searchRegion);
-                            const matchItem = !searchItem || (valB === searchItem);
-                            const matchCategory = !searchCategory || (valC === searchCategory);
-
-                            return matchRegion && matchItem && matchCategory;
-                        });
-
-                        if (combinedData.length === 0) {
-                            modalBody.innerHTML = '<p style="text-align:center; color: #64748b;">No matching records found for this combination.</p>';
-                        } else {
-                            combinedData.forEach(item => {
-                                const div = document.createElement('div');
-                                div.className = 'result-item';
-                                let content = '';
-                                
-                                if (item["Source_Tab"]) {
-                                    content += `<span class="source-tab-label">${item["Source_Tab"]}</span>`;
-                                }
-
-                                const activeOrder = item["_column_order"];
-                                if (activeOrder && activeOrder.length > 0) {
-                                    activeOrder.forEach(headerName => {
-                                        if (headerName === "_column_order" || headerName === "Source_Tab") return;
-                                        const value = item[headerName];
-                                        if (value !== null && value !== undefined && String(value).trim() !== "") {
-                                            content += `<p><strong>${headerName}:</strong> ${value}</p>`;
-                                        }
-                                    });
-                                } else {
-                                    for (const [key, value] of Object.entries(item)) {
-                                        if (key === "_column_order" || key === "Source_Tab") continue;
-                                        if (value !== null && value !== undefined && String(value).trim() !== "") {
-                                            content += `<p><strong>${key}:</strong> ${value}</p>`;
-                                        }
-                                    }
-                                }
-
-                                div.innerHTML = content;
-                                modalBody.appendChild(div);
-                            });
-
-                            const actionBtnsContainer = document.createElement('div');
-                            actionBtnsContainer.className = 'modal-action-btns';
-                            actionBtnsContainer.innerHTML = `
-                                <button id="btn-print" title="Print Data" class="action-icon-btn"><i class="fas fa-print"></i></button>
-                                <span style="display: flex; align-items: center; font-weight: 600; font-size: 1rem; color: var(--text-main); margin-right: auto; margin-left: 5px;">Total: ${combinedData.length}</span>
-                                <button id="btn-excel" title="Download Excel" class="action-icon-btn"><i class="fas fa-file-excel"></i></button>
-                                <button id="btn-pdf" title="Download PDF" class="action-icon-btn"><i class="fas fa-file-pdf"></i></button>
-                                <button id="btn-wa-share" title="Share on WhatsApp" class="action-icon-btn wa-btn"><i class="fab fa-whatsapp"></i></button>
-                            `;
-                            modalBody.appendChild(actionBtnsContainer);
-
-                            document.getElementById('btn-print').addEventListener('click', () => { window.print(); });
-                            document.getElementById('btn-excel').addEventListener('click', () => {
-                                if(typeof XLSX !== 'undefined') {
-                                    const exportData = combinedData.map(obj => {
-                                        const clean = {...obj};
-                                        delete clean._column_order;
-                                        return clean;
-                                    });
-                                    const ws = XLSX.utils.json_to_sheet(exportData);
-                                    const wb = XLSX.utils.book_new();
-                                    XLSX.utils.book_append_sheet(wb, ws, "Reben Data");
-                                    XLSX.writeFile(wb, "Reben_Database_Export.xlsx");
-                                } else {
-                                    alert("Excel generator is loading...");
-                                }
-                            });
-                            document.getElementById('btn-pdf').addEventListener('click', () => {
-                                if(typeof html2pdf !== 'undefined') {
-                                    const resultsHTML = modalBody.innerHTML;
-                                    const printWrapper = document.createElement('div');
-                                    printWrapper.style.padding = '40px';
-                                    printWrapper.style.background = 'white';
-                                    printWrapper.style.width = '750px'; 
-                                    printWrapper.innerHTML = `
-                                        <div style="text-align:center; border-bottom: 2px solid #ff0f39; padding-bottom: 20px; margin-bottom: 30px;">
-                                            <h1 style="color:#ff0f39; margin:0; font-size: 28px;">REBEN COMPANY</h1>
-                                            <h2 style="color:#1e293b; margin: 10px 0 0 0; font-size: 20px;">Database Search Report</h2>
-                                            <p style="color:#64748b; margin: 5px 0 0 0;">Date: ${new Date().toLocaleString()}</p>
-                                        </div>
-                                        <div style="font-family: 'Outfit', sans-serif;">
-                                            ${resultsHTML}
-                                        </div>
-                                        <div style="margin-top: 40px; text-align: center; color: #94a3b8; font-size: 11px;">
-                                            © 2026 Reben Petroleum | Designed By - Mozahid
-                                        </div>
-                                    `;
-                                    const btnToRemove = printWrapper.querySelector('.modal-action-btns');
-                                    if(btnToRemove) btnToRemove.remove();
-                                    const opt = {
-                                        margin: 10,
-                                        filename: 'Reben_Report.pdf',
-                                        image: { type: 'jpeg', quality: 0.98 },
-                                        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
-                                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-                                    };
-                                    html2pdf().set(opt).from(printWrapper).save();
-                                } else {
-                                    alert("PDF tool is still loading...");
-                                }
-                            });
-                            document.getElementById('btn-wa-share').addEventListener('click', () => {
-                                let textToShare = "Reben Database Result:\n\n";
-                                combinedData.forEach((item, index) => {
-                                    textToShare += `Record ${index + 1}:\n`;
-                                    if (item["Source_Tab"]) textToShare += `SOURCE: ${item["Source_Tab"]}\n`;
-                                    const activeOrder = item["_column_order"];
-                                    if (activeOrder && activeOrder.length > 0) {
-                                        activeOrder.forEach(headerName => {
-                                            if (headerName === "_column_order" || headerName === "Source_Tab") return;
-                                            const val = item[headerName];
-                                            if (val) textToShare += `${headerName}: ${val}\n`;
-                                        });
-                                    } else {
-                                        for(const [key, value] of Object.entries(item)) {
-                                            if (key === "_column_order" || key === "Source_Tab") continue;
-                                            if (value) textToShare += `${key}: ${value}\n`;
-                                        }
-                                    }
-                                    textToShare += "\n";
-                                });
-                                window.open(`https://wa.me/?text=${encodeURIComponent(textToShare)}`, '_blank');
-                            });
-                        }
-
-                        setTimeout(() => {
-                            toggleArrowVisibility();
-                            updateArrowDirection();
-                        }, 50);
-                    }
-                });
-            }
-
-            closeModal.addEventListener('click', () => { modalOverlay.classList.remove('active'); });
-            modalOverlay.addEventListener('click', (e) => { 
-                if (e.target === modalOverlay) modalOverlay.classList.remove('active'); 
-            });
-
-            if (dynamicArrowBtn && modalContentElem) {
-                dynamicArrowBtn.addEventListener('click', () => {
-                    const scrollTop = modalContentElem.scrollTop;
-                    const maxScroll = modalContentElem.scrollHeight - modalContentElem.clientHeight;
-                    const isAtBottom = maxScroll - scrollTop <= 5;
-                    if (isAtBottom) {
-                        modalContentElem.scrollTo({ top: 0, behavior: 'smooth' });
-                    } else {
-                        modalContentElem.scrollTo({ top: modalContentElem.scrollHeight, behavior: 'smooth' });
-                    }
-                });
-            }
-
-            if (modalBody && modalContentElem) {
-                const observer = new MutationObserver(() => {
-                    toggleArrowVisibility();
-                    updateArrowDirection();
-                });
-                observer.observe(modalBody, { childList: true, subtree: true, characterData: true });
-            }
-        });
-    </script>
+    <div class="k r ks" data-v="pend" title="Click to view pending stations">
+      <div><span>Pending · ${pl}</span><b>${ST.left}</b></div>
+    </div>
+    <div class="k">
+      <div><span>Filtered Audits</span><b>${n}</b></div>
+    </div>
+    <div class="k">
+      <div><span>Unique Stations</span><b>${E.length}</b></div>
+    </div>
+    <div class="k ${rate(avg)}">
+      <div><span>Avg Compliance</span><b>${avg}%</b></div>
+      <i class="ring ${rate(avg)}" style="--p:${avg}"></i>
+    </div>
+    <div class="k r">
+      <div><span>Open Findings</span><b>${bad}</b></div>
+    </div>
+    <div class="k a">
+      <div><span>Below 75%</span><b>${poor}</b></div>
+    </div>
+    <div class="k g">
+      <div><span>100% Clean</span><b>${VIEW.filter(r => !r.bad).length}</b></div>
+    </div>`;
+}
+
+function report(r) {
+  const col = { g: '#0e9f6e', a: '#d97706', r: '#d91e2a' }[rate(r.score)];
+  const lg = '<img src="logo.png" alt="Reben" onerror="this.outerHTML=\'<b class=lgt>reben</b>\'">';
+  const meta = [['Station', r.st], ['Inspection Date', r.date], ['Supervisor', r.by], ['Inspection ID', '#' + r.id]];
+  const bad = r.secs.filter(x => x.bad);
+
+  const pv = `
+    <div class="pv">
+      <div class="pvh">
+        ${lg}
+        <div>
+          <div class="pvt"> Findings</div>
+          <div class="pvs">${esc(r.st)} · ${esc(r.date)}</div>
+          <div class="pvs2" dir="auto">${esc(r.by)} · #${esc(r.id)} · ${r.bad} finding${r.bad == 1 ? '' : 's'}</div>
+        </div>
+        <div class="pvsc" style="background:${col}">${r.score}%</div>
+      </div>
+      <div class="pvm">${meta.map(m => `<div><span>${m[0]}</span><b dir="auto">${esc(m[1]) || '—'}</b></div>`).join('')}</div>
+      <div class="pvk">
+        <div><b>${r.total}</b><span>Items Checked</span></div>
+        <div><b style="color:#0e9f6e">${r.ok}</b><span>Passed (OK)</span></div>
+        <div><b style="color:#d91e2a">${r.bad}</b><span>Findings</span></div>
+      </div>
+      ${bad.length ? bad.map(s => `
+        <div class="pvg">
+          <div class="pvgh">${esc(FN[s.n] || s.n)}<span>${s.bad}</span></div>
+          ${s.it.filter(x => !x.ok).map(x => `<div class="pvr"><div>${esc(x.l)}</div><div class="v" dir="auto">${esc(x.v)}</div></div>`).join('')}
+        </div>`).join('') : '<div class="pvn">✓ Zero findings recorded. All inspected items passed.</div>'}
+      ${r.remarks ? `<div class="pvrm"><b>Inspector Remarks</b><span dir="auto">${esc(r.remarks)}</span></div>` : ''}
+      <div class="pvft">Select “Print Findings (A4)” or “Print Full Report (A4)” above for official A4 export.</div>
+    </div>`;
+
+  const top = t => `
+    <div class="top">${lg}<div class="tl">${t}</div><div class="scb" style="color:${col};border-color:${col}">${r.score}%</div></div>
+    <table class="inf">
+      <tr><td class="ik">Station Name</td><td><b>${esc(r.st)}</b></td><td class="ik">Inspection Date</td><td><b>${esc(r.date)}</b></td></tr>
+      <tr><td class="ik">Supervisor Name</td><td dir="auto"><b>${esc(r.by)}</b></td><td class="ik">Inspection ID</td><td><b>${esc(r.id)}</b></td></tr>
+    </table>
+    <div class="sum"><div><b>${r.total}</b>Items Checked</div><div><b>${r.ok}</b>OK</div><div><b>${r.bad}</b>Findings</div><div><b>${r.score}%</b>Score</div></div>`;
+
+  const cg = (it, det) => {
+    let o = '';
+    for (let i = 0; i < it.length; i += 2) {
+      const c = (x, sp) => `<td class="lb${x.ok ? '' : ' bd'}">${esc(x.l)}</td><td class="vl${x.ok ? '' : ' nk'}"${sp ? ' colspan="3"' : ''} dir="auto">${x.ok ? 'OK' : det ? esc(x.v) : 'Issue'}</td>`;
+      o += it[i + 1] ? `<tr>${c(it[i])}${c(it[i + 1])}</tr>` : `<tr>${c(it[i], 1)}</tr>`;
+    }
+    return o;
+  };
+  const blk = (t, it, det) => it.length ? `<div class="sec"><div class="sh2"><span>${esc(t)}</span><span>${it.length} item${it.length > 1 ? 's' : ''}</span></div><table class="gt">${cg(it, det)}</table></div>` : '';
+  const rm = r.remarks ? `<div class="sec"><div class="sh2"><span>Remarks</span></div><div class="rmk" dir="auto">${esc(r.remarks)}</div></div>` : '';
+  const sig = '<div class="sig"><div>Inspector Signature</div><div>Station Manager</div><div>Date</div></div>';
+  const ph = r.photos.length ? `<div class="sec mdsec"><div class="sh2"><span>Attached Media Links</span></div><div class="rmk">${r.photos.map((u, i) => `<a href="${esc(u)}" target="_blank">File ${i + 1}</a>`).join(' · ')}</div></div>` : '';
+
+  const fm = `
+    <div class="fm pr">
+      ${top('Inspection Report')}
+      ${r.bad ? blk('Findings Requiring Corrective Action', r.secs.flatMap(s => s.it.filter(x => !x.ok)), 1) : '<div class="none">✓ No findings – all checked items are OK</div>'}
+      ${rm}
+      <div class="dt">Detailed Inspection Checklist</div>
+      ${r.secs.map(s => blk(FN[s.n] || s.n, s.it)).join('')}
+      ${ph}
+      <div class="ac">
+        <div class="sh2"><span>Corrective Actions Taken</span></div>
+        <div class="ai">${esc(r.st)} · ${esc(r.date)} · ID ${esc(r.id)}</div>
+        <div class="acb"></div>
+        ${sig}
+      </div>
+    </div>`;
+
+  let k = 0;
+  const fd = `
+    <div class="fd pr fx">
+      <div class="hd">
+        ${lg}
+        <div class="tt"><h2>Inspection – Findings</h2><div class="sb">${esc(r.st)} · ${esc(r.date)} · Printed ${new Date().toLocaleDateString()}</div></div>
+        <div class="cnt"><b>${r.bad}</b><span>Finding${r.bad == 1 ? '' : 's'}</span></div>
+      </div>
+      <div class="meta">
+        <div><span>Station</span><b>${esc(r.st) || '—'}</b></div>
+        <div><span>Inspection Date</span><b>${esc(r.date) || '—'}</b></div>
+        <div><span>Supervisor</span><b dir="auto">${esc(r.by) || '—'}</b></div>
+        <div><span>ID</span><b>${esc(r.id) || '—'}</b></div>
+      </div>
+      ${bad.length ? `
+        <table class="ft2">
+          <colgroup><col style="width:7%"><col style="width:37%"><col style="width:28%"><col style="width:28%"></colgroup>
+          <thead><tr><th class="n">#</th><th>Inspection Item</th><th>Recorded Finding</th><th>Action / Remarks</th></tr></thead>
+          <tbody>${bad.map(s => `<tr class="sr"><td colspan="4">${esc(FN[s.n] || s.n)}<em>${s.bad}</em></td></tr>` + s.it.filter(x => !x.ok).map(x => `<tr class="fr"><td class="n">${++k}</td><td class="i">${esc(x.l)}</td><td class="v" dir="auto">${esc(x.v)}</td><td class="r"></td></tr>`).join('')).join('')}</tbody>
+        </table>` : '<div class="none">No findings. All checked items are OK.</div>'}
+      ${r.remarks ? `<div class="rm2"><b>Inspector Remarks</b><span dir="auto">${esc(r.remarks)}</span></div>` : ''}
+      <div class="ac2">
+        <div class="sh"><span>Corrective Action Sign-off</span><span style="font-weight:600;color:#475569;letter-spacing:0">${esc(r.st)} · ${esc(r.date)} · ID ${esc(r.id)}</span></div>
+        <div class="ln"></div>
+        <div class="sg"><div>Inspector Signature</div><div>Station Manager</div><div>Date</div></div>
+      </div>
+    </div>`;
+
+  return pv + fm + fd;
+}
+
+let PD = '';
+function pend() {
+  if (!REC.length) {
+    $('prep').innerHTML = '<div class="note">Data is still loading. Close this dialog, wait for records to appear, and reopen.</div>';
+    PD = '';
+    return;
+  }
+  const lg = '<img src="logo.png" alt="Reben" onerror="this.outerHTML=\'<b class=lgt>reben</b>\'">';
+  const d1 = $('p1').value, d2 = $('p2').value, vw = $('pvw').value, tp = $('ptp').value;
+  const tl = tp == 'f' ? ' – Franchise' : tp == 'o' ? ' – Operation' : '';
+  const SL = STN.filter(n => tp == 'all' || (tp == 'f') == isF(n));
+  const inP = r => {
+    let d = new Date(r.date);
+    if (isNaN(d)) d = new Date(r.ts);
+    const x = lis(d);
+    return (!d1 || x >= d1) && (!d2 || x <= d2);
+  };
+  const by = {};
+  REC.filter(inP).forEach(r => { (by[nz(r.st)] = by[nz(r.st)] || []).push(r); });
+
+  const done = [], left = [];
+  SL.forEach(n => { const a = by[nz(n)]; a ? done.push([n, a]) : left.push(n); });
+  const known = new Set(STN.map(nz));
+  const extra = Object.keys(by).filter(k => !known.has(k)).map(k => by[k][0].st);
+  const T = SL.length, pc = T ? Math.round(done.length / T * 100) : 0;
+  const per = (d1 ? fd8(d1) : 'Start') + ' – ' + (d2 ? fd8(d2) : 'Today');
+
+  PD = '*📋 Station Inspection Status' + tl + '*\nPeriod: ' + per + '\n✅ Done: ' + done.length + '/' + T + '   ⏳ Pending: ' + left.length + '\n\n' +
+    (vw == 'done' ? '' : left.length ? '*⏳ Pending stations (' + left.length + '):*\n' + left.map((n, i) => (i + 1) + '. ' + n).join('\n') + '\n\n' : '🎉 All stations completed.\n\n') +
+    (vw != 'pend' && done.length ? '*✅ Completed (' + done.length + '):*\n' + done.map(x => '• ' + x[0]).join('\n') + '\n\n' : '') +
+    (vw == 'done' ? 'Thank you all.' : left.length ? 'Pending station supervisors: please complete your inspection and update the sheet as soon as possible. Thank you.' : 'Thank you all.');
+
+  $('prep').innerHTML = `
+    <div class="pdh">${lg}<div class="pdt"><h2>Station Inspection Status${vw == 'pend' ? ' – Pending' : vw == 'done' ? ' – Completed' : ''}${tl}</h2><div class="pdsb">Period: ${esc(per)} · Printed ${new Date().toLocaleDateString()}</div></div></div>
+    <div class="pdk">
+      <div>Total Stations<b>${T}</b></div>
+      <div class="gn">Completed<b>${done.length}</b></div>
+      <div class="rd">Pending<b>${left.length}</b></div>
+      <div>Completion Rate<b>${pc}%</b></div>
+    </div>
+    <div class="pdp"><i style="width:${pc}%"></i></div>
+    ${vw == 'done' ? '' : left.length ? `
+      <div class="pds"><span>Pending – Inspection Not Completed</span><span>${left.length}</span></div>
+      <table>
+        <thead><tr><th class="n">#</th><th>Station Name</th><th style="width:34%">Remarks / Scheduled Date</th></tr></thead>
+        <tbody>${left.map((n, i) => `<tr><td class="n rk">${i + 1}</td><td class="rk"><b>${esc(n)}</b></td><td class="rk"></td></tr>`).join('')}</tbody>
+      </table>` : '<div class="ok2">All stations have completed their inspection in this period.</div>'}
+    ${vw != 'pend' && done.length ? `
+      <div class="pds gd"><span>Done – Inspection Completed</span><span>${done.length}</span></div>
+      <table>
+        <thead><tr><th class="n">#</th><th>Station Name</th><th style="width:11%">Audits</th><th style="width:24%">Latest Supervisor</th><th style="width:16%">Latest Date</th><th style="width:11%">Score</th></tr></thead>
+        <tbody>${done.map((x, i) => { const r = x[1][0]; return `<tr><td class="n">${i + 1}</td><td><b>${esc(x[0])}</b></td><td>${x[1].length}</td><td dir="auto">${esc(r.by) || '—'}</td><td>${esc(r.date) || '—'}</td><td><span class="sp ${rate(r.score)}">${r.score}%</span></td></tr>`; }).join('')}</tbody>
+      </table>` : ''}
+    ${vw == 'all' && tp == 'all' && extra.length ? `
+      <div class="pds am"><span>Unmatched Station Names in Sheet</span><span>${extra.length}</span></div>
+      <table><tbody>${extra.map(n => `<tr><td dir="auto">${esc(n)}</td></tr>`).join('')}</tbody></table>` : ''}`;
+}
+
+function stnStat(d1, d2) {
+  const by = new Set();
+  REC.forEach(r => {
+    let d = new Date(r.date);
+    if (isNaN(d)) d = new Date(r.ts);
+    const x = lis(d);
+    if ((!d1 || x >= d1) && (!d2 || x <= d2)) by.add(nz(r.st));
+  });
+  const L = STN.filter(n => okT(n, $('ft').value));
+  let done = 0;
+  L.forEach(n => { if (by.has(nz(n))) done++; });
+  return { done, left: L.length - done, tot: L.length };
+}
+
+/* Persistence & State Helpers */
+let SEEN = new Set(), NEWIDS = new Set();
+try { SEEN = new Set(JSON.parse(localStorage.getItem('insSeen') || '[]')); } catch (e) {}
+const saveSeen = () => { try { localStorage.setItem('insSeen', JSON.stringify([...SEEN].slice(-500))); } catch (e) {} };
+const isNew = r => !SEEN.has(r.id) && (NEWIDS.has(r.id) || (Date.now() - new Date(r.ts) < 172800000));
+
+function toast(t) {
+  const e = $('toast');
+  e.textContent = t;
+  e.classList.add('on');
+  clearTimeout(e._t);
+  e._t = setTimeout(() => e.classList.remove('on'), 5000);
+}
+
+function setTheme(t) {
+  const h = document.documentElement;
+  h.classList.add('sw');
+  h.dataset.theme = t;
+  $('thm').textContent = t == 'dark' ? '☀️' : '🌙';
+  $('tc').content = t == 'dark' ? '#090b0e' : '#d91e2a';
+  requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove('sw')));
+  setTimeout(() => { try { localStorage.setItem('insTheme', t); } catch (e) {} }, 0);
+}
+{ let t0 = 'light'; try { t0 = localStorage.getItem('insTheme') || 'light'; } catch (e) {} setTheme(t0); }
+$('thm').onclick = () => setTheme(document.documentElement.dataset.theme == 'dark' ? 'light' : 'dark');
+
+$('mb').onclick = e => { e.stopPropagation(); $('mm').classList.toggle('on'); };
+document.addEventListener('click', e => { if (!e.target.closest('.mm')) $('mm').classList.remove('on'); });
+$('mm').onclick = () => setTimeout(() => $('mm').classList.remove('on'), 0);
+
+function tick() {
+  const d = new Date();
+  $('cd').textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  $('ct').textContent = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+tick();
+setInterval(tick, 1000);
+
+function openP() {
+  const n = new Date();
+  if (!$('p1').value) $('p1').value = lis(new Date(n.getFullYear(), n.getMonth(), 1));
+  if (!$('p2').value) $('p2').value = lis(n);
+  pend();
+  if (!$('pmodal').classList.contains('on')) PLF = document.activeElement;
+  $('pmodal').classList.add('on');
+  setTimeout(() => $('pcl').focus({ preventScroll: true }), 0);
+}
+let PLF = null;
+$('pdb').onclick = () => { $('ptp').value = $('ft').value || 'all'; openP(); };
+$('pcl').onclick = () => { $('pmodal').classList.remove('on'); if (PLF && PLF.focus && PLF.offsetParent) PLF.focus({ preventScroll: true }); };
+$('pmodal').onclick = e => { if (e.target.id == 'pmodal') $('pcl').click(); };
+$('p1').oninput = $('p2').oninput = $('pvw').onchange = $('ptp').onchange = pend;
+$('ptm').onclick = () => { $('p1').value = ''; $('p2').value = ''; openP(); };
+
+$('pcp').onclick = async () => {
+  if (!PD) return;
+  try { await navigator.clipboard.writeText(PD); }
+  catch (e) {
+    const t = document.createElement('textarea');
+    t.value = PD; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+  }
+  const b = $('pcp'), o = b.textContent;
+  b.textContent = 'Copied ✓';
+  setTimeout(() => b.textContent = o, 1800);
+};
+
+$('ppr').onclick = () => {
+  document.body.dataset.pm = 'pend';
+  const t = document.title;
+  document.title = 'Station_Inspection_Status_' + $('pvw').value + '_' + $('ptp').value + '_' + lis(new Date());
+  window.print();
+  document.title = t;
+};
+
+$('kpi').onclick = e => {
+  const c = e.target.closest('.ks');
+  if (!c) return;
+  $('p1').value = $('d1').value;
+  $('p2').value = $('d2').value;
+  $('pvw').value = c.dataset.v;
+  $('ptp').value = $('ft').value || 'all';
+  openP();
+};
+
+let cur = null, LASTF = null;
+function restoreFocus() {
+  let el = cur && document.querySelector('#tb tr[data-n="' + cur.n + '"]');
+  if (!el || !el.offsetParent) el = cur && document.querySelector('#cards .cd[data-n="' + cur.n + '"]');
+  if (!el || !el.offsetParent) el = LASTF;
+  if (el && el.focus) el.focus({ preventScroll: true });
+}
+function openRec(r) {
+  if (!r) return;
+  cur = r;
+  $('rep').innerHTML = report(r);
+  if (!$('modal').classList.contains('on')) LASTF = document.activeElement;
+  $('modal').classList.add('on');
+  $('modal').scrollTop = 0;
+  setTimeout(() => $('cl').focus({ preventScroll: true }), 0);
+  if (isNew(r)) { SEEN.add(r.id); saveSeen(); body(); }
+}
+
+$('tb').onclick = e => {
+  if (e.target.closest('a')) return;
+  const t = e.target.closest('tr');
+  if (t) openRec(REC[t.dataset.n]);
+};
+$('cards').onclick = e => {
+  if (e.target.closest('a')) return;
+  const t = e.target.closest('.cd');
+  if (t) openRec(REC[t.dataset.n]);
+};
+$('cl').onclick = () => { $('modal').classList.remove('on'); restoreFocus(); };
+$('modal').onclick = e => { if (e.target.id == 'modal') $('cl').click(); };
+
+const MMP = 96 / 25.4;
+function fitAction(m) {
+  const src = document.querySelector(m == 'find' ? '.fd' : '.fm');
+  if (!src) return;
+  const a = src.querySelector('.ac,.ac2'), b = a && a.querySelector('.acb,.ln');
+  if (!b) return;
+  a.style.breakBefore = ''; a.style.pageBreakBefore = ''; b.style.height = '';
+  const PG = 267 * MMP, FULL = 95 * MMP, MIN = 48 * MMP;
+  const w = document.createElement('div');
+  w.className = 'sheet';
+  w.style.cssText = 'position:absolute;left:-9999px;top:0;width:182mm;padding:0;visibility:hidden';
+  const c = src.cloneNode(true);
+  if (document.body.dataset.nm) c.querySelectorAll('.mdsec').forEach(x => x.remove());
+  c.style.cssText = 'display:block;padding:0';
+  w.appendChild(c);
+  document.body.appendChild(w);
+  const ca = c.querySelector('.ac,.ac2'), cb = ca.querySelector('.acb,.ln');
+  cb.style.height = '0px';
+  const y = ca.getBoundingClientRect().top - c.getBoundingClientRect().top;
+  const ov = ca.getBoundingClientRect().height;
+  w.remove();
+  const k = Math.floor(y / PG), room = PG - (y - k * PG) - (6 + 5 * k) * MMP - ov;
+  if (room >= MIN) b.style.height = Math.min(FULL, room) + 'px';
+  else { b.style.height = FULL + 'px'; a.style.breakBefore = 'page'; a.style.pageBreakBefore = 'always'; }
+}
+
+try { $('pmed').checked = localStorage.getItem('insMed') != '0'; } catch (e) {}
+$('pmed').onchange = () => { try { localStorage.setItem('insMed', $('pmed').checked ? '1' : '0'); } catch (e) {} };
+
+const pp = m => {
+  document.body.dataset.pm = m;
+  if ($('pmed').checked) delete document.body.dataset.nm;
+  else document.body.dataset.nm = '1';
+  fitAction(m);
+  const t = document.title;
+  document.title = ((m == 'find' ? 'Findings_' : 'Inspection_') + cur.st + '_' + cur.date).replace(/[\s\/]+/g, '_');
+  window.print();
+  document.title = t;
+};
+window.addEventListener('afterprint', () => { delete document.body.dataset.pm; delete document.body.dataset.nm; });
+$('pr').onclick = () => pp('full');
+$('prf').onclick = () => pp('find');
+
+$('th').onclick = e => {
+  const t = e.target.closest('.h2 th');
+  if (!t || !t.dataset.k) return;
+  const k = t.dataset.k;
+  S.sd = S.sk == k ? -S.sd : 1;
+  S.sk = k;
+  head();
+  run();
+  const nt = $('th').querySelector('.h2 th[data-k="' + k + '"]');
+  if (nt) nt.focus({ preventScroll: true });
+};
+$('th').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.h2 th')) { e.preventDefault(); e.target.click(); }
+});
+$('tb').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr')) { e.preventDefault(); openRec(REC[e.target.dataset.n]); }
+});
+$('cards').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.cd')) { e.preventDefault(); openRec(REC[e.target.dataset.n]); }
+});
+$('chips').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.chip')) {
+    e.preventDefault();
+    const s = e.target.dataset.s;
+    e.target.click();
+    const n = $('chips').querySelector('.chip[data-s="' + s + '"]');
+    if (n) n.focus();
+  }
+});
+
+['q', 'fs', 'fi', 'fsec', 'fr', 'fm', 'ft', 'd1', 'd2'].forEach(i => $(i).oninput = run);
+$('ps').onchange = body;
+$('pv').onclick = () => { S.pg = Math.max(0, S.pg - 1); body(); };
+$('nx').onclick = () => { S.pg++; body(); };
+
+$('chips').onclick = e => {
+  const c = e.target.closest('.chip');
+  if (!c) return;
+  const s = c.dataset.s;
+  S.hid.has(s) ? S.hid.delete(s) : S.hid.add(s);
+  c.classList.toggle('on');
+  head();
+  body();
+};
+
+$('rs').onclick = () => {
+  S.sk = 'ts'; S.sd = -1;
+  ['q', 'd1', 'd2', 'fs', 'fi', 'fsec', 'fr', 'fm', 'ft'].forEach(i => $(i).value = '');
+  S.cf = {};
+  head();
+  run();
+};
+
+$('ex').onclick = () => {
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const t = [H.map(q).join(',')].concat(VIEW.map(r => H.map((h, i) => q(r.v[i] || '')).join(','))).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv' }));
+  a.download = 'reben-station-inspections-' + lis(new Date()) + '.csv';
+  a.click();
+};
+
+/* Mobile Filter Drawer Toggle */
+const ftg = $('ftg');
+if (ftg) {
+  const pn = ftg.closest('.pn');
+  ftg.addEventListener('click', () => {
+    const o = pn.classList.toggle('open');
+    ftg.textContent = o ? '▲ Hide Filters' : '⚙ More Filters';
+  });
+}
+
+/* Network Sync & LocalStorage Fallback */
+const CK = 'insCache';
+let LASTOK = 0;
+
+function offl(on, ts) {
+  const b = $('off');
+  b.style.display = on ? 'flex' : 'none';
+  if (on) {
+    $('pdot').classList.add('off');
+    $('offt').textContent = 'Offline Mode — Showing cached snapshot from ' + new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+}
+
+async function load(auto) {
+  const rfBtn = $('rf');
+  if (!auto) {
+    rfBtn.classList.add('spin');
+    if (!REC.length) { $('msg').style.display = 'block'; $('msg').textContent = 'Synchronizing live inspection data…'; }
+  }
+  try {
+    const r = await fetch(URL_, { cache: 'no-store' });
+    if (!r.ok) throw 0;
+    const txt = await r.text();
+    if (txt.trim().startsWith('<')) throw 0;
+
+    try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), d: txt })); } catch (e) {}
+    LASTOK = Date.now();
+    const old = new Set(REC.map(x => x.id));
+    build(csv(txt));
+    offl(false);
+
+    if (auto && old.size) {
+      const nw = REC.filter(x => !old.has(x.id));
+      if (nw.length) {
+        nw.forEach(x => NEWIDS.add(x.id));
+        body();
+        toast(nw.length + ' new inspection' + (nw.length > 1 ? 's' : '') + ' synced');
+      }
+    }
+    if ($('pmodal').classList.contains('on')) pend();
+  } catch (e) {
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem(CK) || 'null'); } catch (x) {}
+    if (REC.length) {
+      $('msg').style.display = 'none';
+      offl(true, LASTOK || (c && c.t) || Date.now());
+      if (!auto) toast('Unable to reach Google Sheets — showing cached records');
+    } else if (c && c.d) {
+      build(csv(c.d));
+      offl(true, c.t);
+      $('upd').textContent = 'Offline · Cached Snapshot';
+    } else if (!auto) {
+      $('pdot').classList.add('off');
+      $('upd').textContent = 'Connection Error';
+      $('msg').innerHTML = 'Could not connect to Google Sheets. Ensure sharing is set to <b>Anyone with the link – Viewer</b>, or use <b>Actions → Import Local CSV</b>.';
+    }
+  } finally {
+    rfBtn.classList.remove('spin');
+  }
+}
+
+$('rf').onclick = () => load(false);
+$('offb').onclick = () => load(false);
+$('fl').onchange = e => {
+  const f = e.target.files[0];
+  if (f) f.text().then(t => { build(csv(t)); toast('Loaded local CSV: ' + f.name); });
+};
+window.addEventListener('online', () => load(true));
+
+load(false);
+setInterval(() => load(true), 1800000);
+
+/* Keyboard Navigation Shortcuts */
+(function () {
+  let kbI = -1;
+  const typing = t => t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable);
+  const rep = () => $('modal').classList.contains('on');
+  const pm = () => $('pmodal').classList.contains('on');
+  const items = () => {
+    const tw = document.querySelector('.tw');
+    const tbl = tw && getComputedStyle(tw).display !== 'none';
+    return Array.from(tbl ? $('tb').rows : $('cards').children);
+  };
+  const mark = i => {
+    const a = items();
+    a.forEach(x => x.classList.remove('kb'));
+    if (!a.length) { kbI = -1; return; }
+    kbI = Math.max(0, Math.min(a.length - 1, i));
+    const el = a[kbI];
+    el.classList.add('kb');
+    el.scrollIntoView({ block: 'nearest' });
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key, t = e.target;
+    if (k === 'Escape') {
+      if ($('mm').classList.contains('on')) { $('mm').classList.remove('on'); return; }
+      if (pm()) { $('pcl').click(); return; }
+      if (rep()) { $('cl').click(); return; }
+      if (typing(t)) { t.blur(); return; }
+      items().forEach(x => x.classList.remove('kb'));
+      kbI = -1;
+      return;
+    }
+    if (typing(t)) return;
+    if (rep()) {
+      if (k === 'ArrowRight' || k === 'ArrowLeft') {
+        const i = VIEW.findIndex(r => r.n === cur.n);
+        if (i < 0) return;
+        const j = i + (k === 'ArrowRight' ? 1 : -1);
+        if (j < 0 || j >= VIEW.length) {
+          toast(j < 0 ? 'Already at the newest inspection' : 'Already at the oldest inspection');
+          return;
+        }
+        e.preventDefault();
+        openRec(VIEW[j]);
+      }
+      return;
+    }
+    if (pm()) return;
+    if (k === 'ArrowDown' || k === 'ArrowUp') {
+      if (!items().length) return;
+      e.preventDefault();
+      mark(kbI < 0 ? 0 : kbI + (k === 'ArrowDown' ? 1 : -1));
+      return;
+    }
+    if (k === 'Enter' && kbI >= 0) {
+      const el = items()[kbI];
+      if (el) { e.preventDefault(); openRec(REC[el.dataset.n]); }
+      return;
+    }
+    if (k === '/') { e.preventDefault(); $('q').focus(); $('q').select(); return; }
+    if (k === 'r' || k === 'R') { $('rf').click(); return; }
+    if (k === 't' || k === 'T') { $('thm').click(); return; }
+    if (k === 'p' || k === 'P') { $('pdb').click(); return; }
+    if (k === '?') {
+      toast('Shortcuts: / Search · ↑↓ Navigate · Enter Open · ←→ Prev/Next · Esc Close · R Refresh · T Theme · P Pending');
+    }
+  });
+})();
+</script>
 </body>
 </html>
